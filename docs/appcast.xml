@@ -3,13 +3,13 @@
   <channel>
     <title>Rulebook</title>
     <item>
-      <title>0.2.5</title>
-      <pubDate>Mon, 07 Dec 2026 03:25:50 +0000</pubDate>
-      <sparkle:version>14</sparkle:version>
-      <sparkle:shortVersionString>0.2.5</sparkle:shortVersionString>
+      <title>0.2.6</title>
+      <pubDate>Mon, 07 Dec 2026 03:33:42 +0000</pubDate>
+      <sparkle:version>15</sparkle:version>
+      <sparkle:shortVersionString>0.2.6</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<p>Audit templates. Settings now has an audit template. Prompt Audit is still the default. Code over Prose finds the lines in a file that code, types, lints or tests could replace: what restates the code or is already enforced comes out, and a rule nothing checks yet stays, with the check to add named. New Template… lets you write your own.</p><p>Each audit is labeled with the template that ran it.</p>]]></description>
-      <enclosure url="https://github.com/disinfeqt/rulebook/releases/download/v0.2.5/Rulebook.zip" length="4057209" type="application/octet-stream" sparkle:edSignature="mlDx9hSWiYxOIO73oeMfLrVpn7joW92D3dbQ3GJA0ytPFGRk4o9fOlYVJa0Kk2FrNILWqaBd9NriHWEtxNP8CA=="/>
+      <description><![CDATA[<p>Model in Settings is now a menu of the models your agent lists, by name, such as Opus 5.5 or GPT-6.2-Sol. When you haven&#x27;t picked one, it names the model audits actually use instead of saying Default.</p>]]></description>
+      <enclosure url="https://github.com/disinfeqt/rulebook/releases/download/v0.2.6/Rulebook.zip" length="4094172" type="application/octet-stream" sparkle:edSignature="lGT+COyivy0MQGDuXGaz31QLSGzyfj9lrzT4pfuQ5pif0I3AHSFetu8ip7i5bZ10yuv7YG1D20mKvLvF5MBoAA=="/>
     </item>
   </channel>
 </rss>

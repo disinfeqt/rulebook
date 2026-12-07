@@ -73,9 +73,13 @@ When a run fails, Rulebook shows what the agent reported, tries once more if the
 
 Rulebook uses the first one it finds. Settings lets you pick the agent, one of the models it lists, and the command's path. The model menu names the one runs get when you don't pick: Claude Code's default, or for Codex the first in its list, which Rulebook then asks for by name. Runs count toward that login's usage. A typical audit takes about a minute.
 
+## Git
+
+The Git tab lists the projects whose agent files have changed: `CLAUDE.md`, `AGENTS.md` and `CLAUDE.local.md` anywhere in the repository, everything in `.claude/skills` and `.agents/skills`, and `skills-lock.json`. Pick one to see each file's diff against the last commit, and the commits not pushed yet. Commit & Push (⌘↩) saves any edits still open, commits those files and nothing else, then pushes. Other changes in the repository stay as they were, staged or not. Commit & Push All… does the same for every project. The message names what changed, such as "Update CLAUDE.md and AGENTS.md", unless you type one. A push that would need a password fails and says so, since git can't ask for one from the app.
+
 ## Keys
 
-⌘O open folder · ⌘S save · ⌥⌘S save all · ⌥⌘↓ / ⌥⌘↑ next / previous file · ⇧⌥⌘↓ next file that needs attention · ⌥⌘D compare · ⇧⌘M merge · ⌘R rescan · ⌥⌘I inspector
+⌘1 / ⌘2 / ⌘3 Rules / Skills / Git · ⌘O open folder · ⌘S save · ⌥⌘S save all · ⌥⌘↓ / ⌥⌘↑ next / previous file · ⇧⌥⌘↓ next file that needs attention · ⌥⌘D compare · ⇧⌘M merge · ⌘R rescan · ⌥⌘I inspector
 
 ## Install
 

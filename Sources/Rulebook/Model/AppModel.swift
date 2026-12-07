@@ -9,11 +9,15 @@ enum SidebarItem: Hashable {
     /// The skills of one place: a project, by its path, or "global".
     case skillsIn(String)
     case doc(String)
+    /// Every repository with something to commit or push.
+    case git
+    /// One repository, by its path.
+    case gitRepo(String)
 }
 
-/// What the sidebar lists: instruction files, or skills. The switch at its top chooses.
+/// What the sidebar lists: instruction files, skills, or repositories to commit. The switch at its top chooses.
 enum SidebarKind: Hashable {
-    case rules, skills
+    case rules, skills, git
 }
 
 /// A place that has skills, for the sidebar: the home folder or a project, with how many pass the search field
@@ -143,6 +147,12 @@ final class AppModel {
     var assessments: [String: Assessment] = [:]
     var jobs: [String: AgentJob] = [:]
     var auditQueue: [String] = []
+    /// Every repository the projects are in, as git saw it at the last look. Nil until the Git side first shows.
+    var gitRepos: [GitRepo]?
+    /// Commits and pushes running, or that failed, by repository.
+    var gitJobs: [String: GitJob] = [:]
+    /// Commit messages typed for a repository. Without one, Rulebook writes it.
+    var commitMessages: [String: String] = [:]
     var compare: CompareRequest?
     var revisionReview: RevisionReview?
     var reconcileReview: ReconcileReview?
@@ -165,6 +175,7 @@ final class AppModel {
     @ObservationIgnored private var pendingSelection: String?
     @ObservationIgnored private var cliChecked = false
     @ObservationIgnored private var agentsTask: Task<Void, Never>?
+    @ObservationIgnored var gitTask: Task<Void, Never>?
 
     init() {
         rootPath = LaunchOptions.root ?? defaults.string(forKey: Keys.root)
@@ -337,10 +348,16 @@ final class AppModel {
     /// Which kind the sidebar lists. It follows what's selected, so opening a skill from anywhere shows the
     /// skills, and choosing the other kind stays in the same project where it can.
     var sidebarKind: SidebarKind {
-        get { showsSkills ? .skills : .rules }
+        get { showsSkills ? .skills : showsGit ? .git : .rules }
         set {
             guard newValue != sidebarKind else { return }
             switch newValue {
+            case .git:
+                // The repository of the file that's open, when it has something to commit.
+                let path = currentDoc?.primary.url.path.lowercased()
+                let repo = path.flatMap { p in pendingRepos.first { p.hasPrefix($0.root.path.lowercased() + "/") } }
+                selection = repo.map { .gitRepo($0.id) } ?? .git
+                refreshGit()
             case .skills:
                 let place = currentDoc?.projectID
                 selection = place.flatMap { id in scan?.skills.contains { $0.projectID == id } == true ? .skillsIn(id) : nil } ?? .skills
@@ -358,6 +375,14 @@ final class AppModel {
     }
 
     func move(_ delta: Int) {
+        if sidebarKind == .git {
+            let ids = pendingRepos.map(\.id)
+            guard !ids.isEmpty else { return }
+            let next = gitRepoID.flatMap(ids.firstIndex(of:)).map { $0 + delta } ?? (delta > 0 ? 0 : ids.count - 1)
+            guard ids.indices.contains(next) else { NSSound.beep(); return }
+            selection = .gitRepo(ids[next])
+            return
+        }
         if sidebarKind == .skills {
             // On the Skills side the rows are places, so the same keys step through those.
             let places = skillPlaces.map(\.id)
@@ -412,6 +437,8 @@ final class AppModel {
         // no list or table is drawn again.
         if previous?.sameContent(as: result) != true { scan = result }
         isScanning = false
+        // A scan follows a save, a change on disk and coming back to the app, each of which can change what git sees.
+        if showsGit { refreshGit() }
         for (id, text) in drafts {
             if let d = result.docs[id], d.primary.content == text { drafts[id] = nil }
         }

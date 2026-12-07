@@ -20,6 +20,18 @@ struct ContentView: View {
                 }
             } else if model.selection == .repeatedRules {
                 RepeatedRulesView()
+            } else if model.showsGit {
+                if let id = model.gitRepoID {
+                    if let repo = model.gitRepo(id) {
+                        GitRepoView(repo: repo)
+                    } else if model.gitRepos == nil {
+                        ProgressView()
+                    } else {
+                        Text("Nothing to commit").foregroundStyle(.secondary)
+                    }
+                } else {
+                    GitOverviewView()
+                }
             } else if model.showsSkills {
                 skills(in: model.skillsPlace)
             } else {
@@ -51,6 +63,8 @@ struct ContentView: View {
             if LaunchOptions.showRepeatedRules { model.selection = .repeatedRules }
             if LaunchOptions.showSkills { model.selection = .skills }
             if let place = LaunchOptions.skillsPlace { model.selection = .skillsIn(place) }
+            if LaunchOptions.showGit { model.sidebarKind = .git }
+            if let repo = LaunchOptions.gitRepo { model.selection = .gitRepo(repo) }
         }
     }
 }
@@ -90,8 +104,8 @@ struct WelcomeView: View {
 
 // MARK: Sidebar
 
-/// The sidebar is one row per place, and a switch at its top says what a place shows: its instruction files or
-/// its skills. It reads like a contents page: names without icons, and anything to act on, with the counts, in a
+/// The sidebar is one row per place, and a switch at its top says what a place shows: its instruction files,
+/// its skills, or what it has to commit. It reads like a contents page: names without icons, and anything to act on, with the counts, in a
 /// column at the trailing edge.
 struct SidebarView: View {
     @Environment(AppModel.self) private var model
@@ -101,20 +115,26 @@ struct SidebarView: View {
     var body: some View {
         @Bindable var model = model
         List(selection: $model.selection) {
-            if model.sidebarKind == .skills { skills } else { rules }
+            switch model.sidebarKind {
+            case .rules: rules
+            case .skills: skills
+            case .git: git
+            }
         }
         .listStyle(.sidebar)
         // Names without icons need less room than the system's sidebar rows give them. The rows keep the
         // text size of the medium ones.
         .environment(\.sidebarRowSize, .small)
         .safeAreaInset(edge: .top, spacing: 0) {
-            KindSwitch(kind: $model.sidebarKind, labels: [L("Rules"), L("Skills")])
+            KindSwitch(kind: $model.sidebarKind, labels: [L("Rules"), L("Skills"), L("Git")])
                 .padding(.horizontal, 10)
                 .padding(.bottom, 8)
         }
         .searchable(text: $model.searchText, placement: .sidebar)
         .overlay {
-            if model.scan != nil, model.sidebarKind == .skills ? model.skillPlaces.isEmpty : model.visibleProjects.isEmpty {
+            // The Git side always has its All Projects row, and says when there's nothing to commit in the detail.
+            if model.scan != nil, model.sidebarKind != .git,
+               model.sidebarKind == .skills ? model.skillPlaces.isEmpty : model.visibleProjects.isEmpty {
                 if !model.searchText.isEmpty {
                     ContentUnavailableView.search(text: model.searchText)
                 } else if model.attentionOnly {
@@ -165,6 +185,27 @@ struct SidebarView: View {
         }
     }
 
+    // MARK: Git
+
+    /// The repositories with agent files to commit or commits to push, each with how many.
+    @ViewBuilder private var git: some View {
+        let repos = model.pendingRepos
+        Section {
+            GitRepoRow(name: L("All Projects"), files: repos.reduce(0) { $0 + model.gitRows($1).count },
+                       toPush: repos.reduce(0) { $0 + ($1.canPush ? $1.ahead : 0) })
+                .tag(SidebarItem.git)
+        }
+        if !repos.isEmpty {
+            Section("Projects") {
+                ForEach(repos) { repo in
+                    GitRepoRow(name: repo.name, files: model.gitRows(repo).count, toPush: repo.canPush ? repo.ahead : 0,
+                               job: model.gitJobs[repo.id], unsaved: !model.unsavedDocs(in: repo).isEmpty)
+                        .tag(SidebarItem.gitRepo(repo.id))
+                }
+            }
+        }
+    }
+
     // MARK: Skills
 
     /// The places that have skills, each with its count. A click opens that place's skills.
@@ -210,7 +251,11 @@ struct KindSwitch: NSViewRepresentable {
 
     func updateNSView(_ control: NSSegmentedControl, context: Context) {
         context.coordinator.parent = self
-        control.selectedSegment = kind == .rules ? 0 : 1
+        control.selectedSegment = switch kind {
+        case .rules: 0
+        case .skills: 1
+        case .git: 2
+        }
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSSegmentedControl, context: Context) -> CGSize? {
@@ -222,7 +267,7 @@ struct KindSwitch: NSViewRepresentable {
         init(_ parent: KindSwitch) { self.parent = parent }
 
         @MainActor @objc func changed(_ sender: NSSegmentedControl) {
-            parent.kind = sender.selectedSegment == 0 ? .rules : .skills
+            parent.kind = [SidebarKind.rules, .skills, .git][max(0, min(2, sender.selectedSegment))]
         }
     }
 }

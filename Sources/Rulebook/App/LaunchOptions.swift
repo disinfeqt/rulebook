@@ -15,6 +15,8 @@ import Foundation
 ///     --skills          open on Skills
 ///     --skills-in <folder>  open on the skills of one project, or of the home folder with `global`
 ///     --open-skill-sets show the skills a project got from one source opened out, not as one row
+///     --git             open on the Git side
+///     --git-repo <folder>  open on one repository's changes
 ///     --tour <count>    step through the sidebar that many times, print what each step cost, and quit
 enum LaunchOptions {
     static func value(_ flag: String) -> String? {
@@ -31,6 +33,11 @@ enum LaunchOptions {
     /// Opens on Repeated Rules instead of the overview, for the website's screenshot.
     static var showRepeatedRules: Bool { CommandLine.arguments.contains("--repeated-rules") }
     static var showSkills: Bool { CommandLine.arguments.contains("--skills") }
+    static var showGit: Bool { CommandLine.arguments.contains("--git") }
+    /// A repository to open on, by its folder.
+    static var gitRepo: String? {
+        value("--git-repo").map { URL(fileURLWithPath: ($0 as NSString).expandingTildeInPath).standardizedFileURL.path }
+    }
     /// How many steps through the sidebar to time, for finding what makes a switch slow.
     static var tour: Int? { value("--tour").flatMap(Int.init) }
     /// The place whose skills to open on: a project's path, or "global".

@@ -196,8 +196,16 @@ struct RulebookCommands: Commands {
                 .keyboardShortcut("1")
             Button("Skills") { model.sidebarKind = .skills }
                 .keyboardShortcut("2")
+            Button("Git") { model.sidebarKind = .git }
+                .keyboardShortcut("3")
             Divider()
-            Button("All Projects") { model.selection = model.sidebarKind == .skills ? .skills : .overview }
+            Button("All Projects") {
+                model.selection = switch model.sidebarKind {
+                case .rules: .overview
+                case .skills: .skills
+                case .git: .git
+                }
+            }
                 .keyboardShortcut("0")
             Button("Repeated Rules") { model.selection = .repeatedRules }
             Divider()

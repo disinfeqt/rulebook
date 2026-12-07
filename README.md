@@ -58,11 +58,13 @@ It also flags links that point nowhere, a SKILL.md without a description, links 
 
 Audit (⇧⌘A) checks a file against its project: instructions written for older models, references to files and commands that don't exist, and rules that contradict each other. You get a verdict, findings that jump to the text they're about, and suggested edits as a diff. Audit All (⌥⇧⌘A) works through every file that is new or has changed, and "Audit files again when they change" in Settings keeps results current.
 
+What an audit looks for is the template chosen in Settings. Prompt Audit, the default, is the check above. Code over Prose looks for lines that code could say instead: a line that restates the code, or that a lint, type or test already enforces, comes out. A rule that a check could enforce but none does yet stays, and the finding names the check to add. New Template… adds your own, a name and a prompt saying what to look for. Every template reports the same way, and a file keeps its latest audit, labeled with the template that ran it.
+
 ![An audit in the inspector: a verdict and findings](docs/screenshots/audit.webp)
 
 Audits and merges run through an agent CLI you already have, with its existing login:
 
-| Agent | How it audits | How it's kept read-only |
+| Agent | Prompt Audit | How it's kept read-only |
 |---|---|---|
 | Claude Code 2.1.283+ | its own `/doctor prompt-audit` | `--restricted --strict-mcp-config`, only Read, Glob and Grep |
 | Codex | the prompt in `AgentService.auditPrompt` | `--sandbox read-only --ignore-user-config` |
@@ -97,7 +99,7 @@ open build/Build/Products/Release/Rulebook.app
 The app's own binary, `Rulebook.app/Contents/MacOS/Rulebook`, takes a few arguments:
 
 - `Rulebook --dump <folder>` prints the analysis without opening a window.
-- `Rulebook --root <folder> --audit <file>` runs one audit headless and stores the result where the app reads it. Add `--agent claude|codex` or `--model <name>` to choose.
+- `Rulebook --root <folder> --audit <file>` runs one audit headless and stores the result where the app reads it. Add `--agent claude|codex`, `--model <name>` or `--template <name>` to choose.
 - `--root <folder>`, `--no-global` and `--store <folder>` point the app at another folder and audit store without changing your settings.
 
 `./scripts/release.sh` builds the app for both Mac architectures, signs it with a Developer ID, has Apple notarize it, and publishes it as a GitHub release, and updates `docs/appcast.xml`, the feed that copies of the app check for updates. The feed is signed with a [Sparkle](https://sparkle-project.org) key kept in the login Keychain. The website in `docs/` is deployed from this repository, and its download button always points at the latest release.

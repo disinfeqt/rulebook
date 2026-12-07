@@ -238,6 +238,17 @@
 "Audit files again when they change" = "文件改动后自动重新审查";
 "Audits at once" = "同时进行的审查数";
 "The agent runs with your existing login. It reads your projects and can't change them." = "智能体使用你已有的登录运行，只读取项目内容，无法修改。";
+"Audit template" = "审查模板";
+"Prompt Audit" = "提示词审查";
+"Code over Prose" = "代码胜于文字";
+"New Template…" = "新建模板…";
+"Untitled Template" = "未命名模板";
+"Name" = "名称";
+"Prompt" = "提示词";
+"What to look for in the file" = "要在文件里查找什么";
+"Delete Template" = "删除模板";
+"Find the lines that code, types, lints or tests could replace" = "找出可以用代码、类型、lint 或测试取代的内容";
+"Audit this file with “%@”" = "用“%@”审查这个文件";
 
 "Repeated Rules" = "重复的规则";
 "Rules written into more than one project. One you want everywhere could live in a global file instead." = "写在多个项目里的规则。想让每个项目都遵守的规则，可以改放到全局文件里。";

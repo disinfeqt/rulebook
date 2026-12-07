@@ -384,7 +384,7 @@ struct DocDetailView: View {
                     Button { model.audit(doc) } label: { ToolbarTitle("Audit") }
                         .disabled(!model.canAudit(doc))
                         .help(model.isDirty(doc.id) ? L("Save your edits first. The audit reads the file from disk.")
-                                                    : L("Check this file against its project for outdated or conflicting instructions"))
+                                                    : model.auditTemplate.help)
                 }
                 Button { model.showInspector.toggle() } label: { Label("Inspector", systemImage: "sidebar.trailing") }
                     .help("Show or hide the inspector")

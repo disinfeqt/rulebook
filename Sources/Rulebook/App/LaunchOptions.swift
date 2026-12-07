@@ -7,6 +7,8 @@ import Foundation
 ///     --store <folder>  keep audit results here instead of Application Support
 ///     --agent <name>    with --audit: run it with `claude` or `codex` instead of the first one found
 ///     --model <name>    with --audit: use this model instead of the agent's default
+///     --template <name> with --audit: use this audit template (`prompt-audit`, `code-over-prose`, or one's name)
+///                       instead of the one chosen in Settings
 ///     --command <path>  with --audit: run this executable as the agent, for testing how failures are reported
 ///     --settings        open the Settings window at launch
 ///     --repeated-rules  open on Repeated Rules

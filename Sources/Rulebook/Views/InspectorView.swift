@@ -192,10 +192,11 @@ struct AssessmentView: View {
 
     var body: some View {
         let stale = model.isAssessmentStale(doc)
+        // Which template ran it, since the next audit may run another.
+        let when = assessment.templateLabel + " · " + assessment.date.formatted(.relative(presentation: .named))
         VStack(alignment: .leading, spacing: 4) {
             Text(assessment.verdict).font(.headline).fixedSize(horizontal: false, vertical: true)
-            Text(stale ? L("%@. The file changed since this audit.", assessment.date.formatted(.relative(presentation: .named)))
-                       : assessment.date.formatted(.relative(presentation: .named)))
+            Text(stale ? L("%@. The file changed since this audit.", when) : when)
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

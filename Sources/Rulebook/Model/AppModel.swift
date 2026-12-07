@@ -104,6 +104,26 @@ final class AppModel {
     /// Re-audit a file automatically when its content changes, in Rulebook or any other editor.
     var autoReaudit: Bool { didSet { defaults.set(autoReaudit, forKey: Keys.autoReaudit); if autoReaudit { queueChangedAudits() } } }
     var auditConcurrency: Int { didSet { defaults.set(auditConcurrency, forKey: Keys.concurrency); pumpAuditQueue() } }
+    /// The templates people wrote, after the built-in ones in Settings.
+    var customTemplates: [AuditTemplate] { didSet { AuditTemplate.saved = customTemplates } }
+    /// The template audits run with. A file keeps one audit, so the next one replaces an audit from another template.
+    var auditTemplateID: String { didSet { AuditTemplate.chosenID = auditTemplateID } }
+
+    var auditTemplate: AuditTemplate {
+        (AuditTemplate.builtIn + customTemplates).first { $0.id == auditTemplateID } ?? AuditTemplate.builtIn[0]
+    }
+
+    /// Starts a template and chooses it, so its name and prompt are there to fill in.
+    func addTemplate() {
+        let template = AuditTemplate(id: UUID().uuidString, name: "", prompt: "")
+        customTemplates.append(template)
+        auditTemplateID = template.id
+    }
+
+    func deleteTemplate(_ id: String) {
+        customTemplates.removeAll { $0.id == id }
+        if auditTemplateID == id { auditTemplateID = AuditTemplate.promptAuditID }
+    }
 
     // MARK: State
 
@@ -156,6 +176,8 @@ final class AppModel {
         showInspector = defaults.object(forKey: Keys.inspector) as? Bool ?? true
         autoReaudit = defaults.object(forKey: Keys.autoReaudit) as? Bool ?? false
         auditConcurrency = max(1, defaults.object(forKey: Keys.concurrency) as? Int ?? 2)
+        customTemplates = AuditTemplate.saved
+        auditTemplateID = AuditTemplate.chosenID
         assessments = AssessmentStore.load()
         refreshAgents()
         watch()
@@ -1016,13 +1038,13 @@ final class AppModel {
             path = Scanner.relative(doc.primary.url, to: root) ?? doc.primary.name
         }
         let hash = Self.hash(doc.primary.content)
-        let engine = engine, model = agentModel
+        let engine = engine, model = agentModel, template = auditTemplate
         jobs[id]?.isQueued = false
         jobs[id]?.startedAt = Date()
         jobs[id]?.task = Task { [weak self] in
             do {
-                var result = try await AgentService.audit(engine: engine, relativePath: path, cwd: cwd, cli: cli,
-                                                          model: model, language: .active) { step in
+                var result = try await AgentService.audit(engine: engine, template: template, relativePath: path, cwd: cwd,
+                                                          cli: cli, model: model, language: .active) { step in
                     Task { @MainActor in AppModel.shared.jobs[id]?.steps.append(step) }
                 }
                 result.contentHash = hash

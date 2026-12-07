@@ -58,6 +58,7 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
+            templates
             Section {
                 Toggle("Check for updates automatically", isOn: Binding(get: { updater.checksAutomatically },
                                                                          set: { updater.checksAutomatically = $0 }))
@@ -66,5 +67,59 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(width: 520)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The picker's last item, which starts a template instead of choosing one.
+    private static let newTemplate = "new"
+
+    /// What audits look for. A template someone wrote is edited right under the picker while it's chosen.
+    @ViewBuilder private var templates: some View {
+        Section {
+            Picker("Audit template", selection: Binding(get: { model.auditTemplateID }, set: { id in
+                if id == Self.newTemplate { model.addTemplate() } else { model.auditTemplateID = id }
+            })) {
+                ForEach(AuditTemplate.builtIn) { Text(verbatim: $0.name).tag($0.id) }
+                if !model.customTemplates.isEmpty {
+                    Divider()
+                    ForEach(model.customTemplates) { Text(verbatim: $0.displayName).tag($0.id) }
+                }
+                Divider()
+                Text("New Template…").tag(Self.newTemplate)
+            }
+            if let id = model.customTemplates.first(where: { $0.id == model.auditTemplateID })?.id {
+                TextField("Name", text: field(id, \.name), prompt: Text("Untitled Template"))
+                // A prompt runs to paragraphs, so it gets the row's whole width, under its label.
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Prompt")
+                    TextEditor(text: field(id, \.prompt))
+                        .font(.body)
+                        .multilineTextAlignment(.leading)
+                        .scrollContentBackground(.hidden)
+                        .frame(height: 120)
+                        .overlay(alignment: .topLeading) {
+                            if model.customTemplates.first(where: { $0.id == id })?.prompt.isEmpty ?? true {
+                                Text("What to look for in the file")
+                                    .foregroundStyle(.tertiary)
+                                    .padding(.leading, 5)
+                                    .allowsHitTesting(false)
+                            }
+                        }
+                        // The text view sets its lines in by 5 points; this lines them up with the label.
+                        .padding(.horizontal, -5)
+                }
+                HStack {
+                    Spacer()
+                    Button("Delete Template") { model.deleteTemplate(id) }
+                }
+            }
+        }
+    }
+
+    /// One field of a template someone wrote, found by its id, so a binding left over from a deleted one does nothing.
+    private func field(_ id: String, _ path: WritableKeyPath<AuditTemplate, String>) -> Binding<String> {
+        Binding(get: { model.customTemplates.first { $0.id == id }?[keyPath: path] ?? "" },
+                set: { value in
+                    if let i = model.customTemplates.firstIndex(where: { $0.id == id }) { model.customTemplates[i][keyPath: path] = value }
+                })
     }
 }

@@ -25,7 +25,8 @@ enum CLI {
             .map { URL(fileURLWithPath: ($0 as NSString).expandingTildeInPath, isDirectory: true) }
     }
 
-    /// Runs the same prompt audit the app runs, and stores the result where the app reads it.
+    /// Runs the same audit the app runs, with the template chosen in Settings or `--template`, and stores the
+    /// result where the app reads it.
     static func audit(path: String) {
         guard let root = savedRoot else {
             print("No folder to scan. Pass one: Rulebook --root <folder> --audit <file>")
@@ -39,15 +40,20 @@ enum CLI {
             print("No document at \(path), or no \(engine.command) command")
             return
         }
+        let key = LaunchOptions.value("--template") ?? AuditTemplate.chosenID
+        guard let template = AuditTemplate.find(key, in: AuditTemplate.saved) else {
+            print("No audit template called \(key)")
+            return
+        }
         let projectRoot = URL(fileURLWithPath: doc.projectID, isDirectory: true)
         let rel = Scanner.relative(doc.primary.url, to: projectRoot) ?? doc.primary.name
         let started = Date()
-        print("\(engine.command) \(AgentService.version(of: cli) ?? "?") · auditing \(rel) in \(projectRoot.path) · \(AppLanguage.active.promptName)")
+        print("\(engine.command) \(AgentService.version(of: cli) ?? "?") · \(template.displayName) of \(rel) in \(projectRoot.path) · \(AppLanguage.active.promptName)")
         let done = DispatchSemaphore(value: 0)
         Task.detached {
             do {
-                var a = try await AgentService.audit(engine: engine, relativePath: rel, cwd: projectRoot, cli: cli,
-                                                     model: LaunchOptions.value("--model") ?? "", language: .active) { step in
+                var a = try await AgentService.audit(engine: engine, template: template, relativePath: rel, cwd: projectRoot,
+                                                     cli: cli, model: LaunchOptions.value("--model") ?? "", language: .active) { step in
                     print(String(format: "  %5.1fs  %@", Date().timeIntervalSince(started), step))
                 }
                 a.contentHash = AppModel.hash(doc.primary.content)

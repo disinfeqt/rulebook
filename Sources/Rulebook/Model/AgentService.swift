@@ -44,6 +44,15 @@ struct Assessment: Codable, Hashable {
     var durationSeconds: Double?
     /// Which CLI ran it. Missing in audits stored by early versions, which only had Claude Code.
     var engine: String?
+    /// The template it ran with, and that template's name then, in case it's deleted or renamed since.
+    /// Missing in audits stored before there were templates, which were all Prompt Audits.
+    var templateID: String?
+    var templateName: String?
+
+    var templateLabel: String {
+        let id = templateID ?? AuditTemplate.promptAuditID
+        return AuditTemplate.builtIn.first { $0.id == id }?.name ?? templateName ?? L("Untitled Template")
+    }
 }
 
 struct ReconcileResult: Hashable {
@@ -534,9 +543,36 @@ enum AgentService {
         """
     }
 
-    /// Audits one file: `/doctor prompt-audit` with Claude Code, `auditPrompt` with Codex.
-    static func audit(engine: Engine, relativePath: String, cwd: URL, cli: URL, model: String, language: AppLanguage,
-                      progress: @escaping @Sendable (String) -> Void) async throws -> Assessment {
+    /// Code over Prose: what in the file code, types, lints or tests could say instead, so the file keeps only
+    /// what no check can catch. Rulebook doesn't change code, so a rule a check could enforce stays until the
+    /// check exists, and the finding names the check to write.
+    static func codeOverProsePrompt(relativePath: String) -> String {
+        """
+        Audit the agent instruction file `\(relativePath)` in this repository for text that code could replace. Coding agents load it into their context at the start of every session. Text they don't need costs context and can make them do worse, so the best version of this file is the shortest one that still says what no code, type, lint or test can.
+
+        Read the file, then the code, configuration and CI it describes. Sort each instruction and claim in it into one of these:
+        1. It restates what the code, types, file layout or configuration already make plain to an agent that reads them. Check that the code really says it, then propose deleting the line. Severity medium.
+        2. A check could enforce it: a linter rule, a compiler or type check, a typed API, a test, a formatter or a CI step. If a check in this repository already enforces it, name that check and propose deleting the line. If none does, name the check to add (the tool, the rule, and where it goes) and keep the line until that check exists. Naming the check is the change you propose. Severity medium.
+        3. It's a judgment call no check can catch. Keep it, and report it only if it can be said in fewer words, with the shorter wording in revised. Severity low.
+
+        Report anything the code contradicts as high, since an agent that follows it does the wrong thing.
+
+        Don't propose new prose to replace what you delete, and don't move rules into other text files. A file with nothing to remove needs no findings.
+        """
+    }
+
+    /// A template someone wrote: the file to audit, then what they asked to look for.
+    static func customPrompt(relativePath: String, instructions: String) -> String {
+        """
+        Audit the agent instruction file `\(relativePath)` in this repository. Coding agents load it into their context at the start of every session.
+
+        \(instructions.trimmingCharacters(in: .whitespacesAndNewlines))
+        """
+    }
+
+    /// Audits one file with a template. Prompt Audit is `/doctor prompt-audit` with Claude Code, `auditPrompt` with Codex.
+    static func audit(engine: Engine, template: AuditTemplate, relativePath: String, cwd: URL, cli: URL, model: String,
+                      language: AppLanguage, progress: @escaping @Sendable (String) -> Void) async throws -> Assessment {
         struct Payload: Decodable {
             let score: Int
             let verdict: String
@@ -545,11 +581,15 @@ enum AgentService {
             let revised: String
         }
         let prompt: String
-        switch engine {
-        case .claude:
+        switch (template.id, engine) {
+        case (AuditTemplate.promptAuditID, .claude):
             prompt = "/doctor prompt-audit " + relativePath.replacingOccurrences(of: " ", with: "\\ ")
-        case .codex:
+        case (AuditTemplate.promptAuditID, .codex):
             prompt = auditPrompt(relativePath: relativePath)
+        case (AuditTemplate.codeOverProseID, _):
+            prompt = codeOverProsePrompt(relativePath: relativePath)
+        default:
+            prompt = customPrompt(relativePath: relativePath, instructions: template.prompt)
         }
         let run = try await self.run(engine: engine, prompt: prompt, schema: auditSchema,
                                      appendSystemPrompt: auditReportFormat(language: language), cwd: cwd, cli: cli,
@@ -558,7 +598,7 @@ enum AgentService {
         return Assessment(score: min(100, max(0, p.score)), verdict: p.verdict, summary: p.summary,
                           issues: p.issues, revised: p.revised, contentHash: "", date: Date(),
                           model: model.isEmpty ? "default" : model, costUSD: run.costUSD, durationSeconds: run.duration,
-                          engine: engine.rawValue)
+                          engine: engine.rawValue, templateID: template.id, templateName: template.displayName)
     }
 
     // MARK: Reconcile

@@ -3,13 +3,13 @@
   <channel>
     <title>Rulebook</title>
     <item>
-      <title>0.2.3</title>
-      <pubDate>Sun, 15 Nov 2026 00:37:53 +0000</pubDate>
-      <sparkle:version>12</sparkle:version>
-      <sparkle:shortVersionString>0.2.3</sparkle:shortVersionString>
+      <title>0.2.4</title>
+      <pubDate>Mon, 07 Dec 2026 03:04:26 +0000</pubDate>
+      <sparkle:version>13</sparkle:version>
+      <sparkle:shortVersionString>0.2.4</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<p>The editor numbers its lines, so a finding that points to line 12 is easy to find.</p>]]></description>
-      <enclosure url="https://github.com/disinfeqt/rulebook/releases/download/v0.2.3/Rulebook.zip" length="4020645" type="application/octet-stream" sparkle:edSignature="msgOpLWld/KROTyPGCDtseOf1tLWIEYWd/0DQOzQG2xplifE/y6MoCnt+YNNjGhu9tJ+xsvz5XaCde64HLVvBA=="/>
+      <description><![CDATA[<p>A Save button appears in the toolbar while a file has unsaved edits.</p><p>Audit is grayed out until the file is saved, since the audit reads the file from disk.</p>]]></description>
+      <enclosure url="https://github.com/disinfeqt/rulebook/releases/download/v0.2.4/Rulebook.zip" length="4018294" type="application/octet-stream" sparkle:edSignature="LNR6zX5ZccNOYDGU+1LKF7qrv9OZ0yX4LZY4vSSMlU4HoDIiqbx7Qjg3iOO6nIFGYpFojYxOytJ43Ayfc3ReCg=="/>
     </item>
   </channel>
 </rss>

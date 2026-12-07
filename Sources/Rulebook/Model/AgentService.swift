@@ -51,7 +51,8 @@ struct Assessment: Codable, Hashable {
 
     var templateLabel: String {
         let id = templateID ?? AuditTemplate.promptAuditID
-        return AuditTemplate.builtIn.first { $0.id == id }?.name ?? templateName ?? L("Untitled Template")
+        let ranWith = engine.flatMap(Engine.init(rawValue:)) ?? .claude
+        return AuditTemplate.builtIn(for: ranWith).first { $0.id == id }?.name ?? templateName ?? L("Untitled Template")
     }
 }
 

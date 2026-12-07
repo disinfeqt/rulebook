@@ -239,8 +239,9 @@
 "Audits at once" = "同时进行的审查数";
 "The agent runs with your existing login. It reads your projects and can't change them." = "智能体使用你已有的登录运行，只读取项目内容，无法修改。";
 "Audit template" = "审查模板";
-"Prompt Audit" = "提示词审查";
-"Code over Prose" = "代码胜于文字";
+"Prompt Audit by Anthropic" = "Anthropic 的提示词审查";
+"Prompt Audit by Rulebook" = "Rulebook 的提示词审查";
+"Code over Prose by @poteto" = "@poteto 的代码胜于文字";
 "New Template…" = "新建模板…";
 "Untitled Template" = "未命名模板";
 "Name" = "名称";

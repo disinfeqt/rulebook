@@ -106,7 +106,7 @@ struct SettingsView: View {
             Picker("Audit template", selection: Binding(get: { model.auditTemplateID }, set: { id in
                 if id == Self.newTemplate { model.addTemplate() } else { model.auditTemplateID = id }
             })) {
-                ForEach(AuditTemplate.builtIn) { Text(verbatim: $0.name).tag($0.id) }
+                ForEach(AuditTemplate.builtIn(for: model.engine)) { Text(verbatim: $0.name).tag($0.id) }
                 if !model.customTemplates.isEmpty {
                     Divider()
                     ForEach(model.customTemplates) { Text(verbatim: $0.displayName).tag($0.id) }

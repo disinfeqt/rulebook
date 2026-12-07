@@ -41,7 +41,7 @@ enum CLI {
             return
         }
         let key = LaunchOptions.value("--template") ?? AuditTemplate.chosenID
-        guard let template = AuditTemplate.find(key, in: AuditTemplate.saved) else {
+        guard let template = AuditTemplate.find(key, in: AuditTemplate.saved, engine: engine) else {
             print("No audit template called \(key)")
             return
         }

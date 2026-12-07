@@ -110,7 +110,8 @@ final class AppModel {
     var auditTemplateID: String { didSet { AuditTemplate.chosenID = auditTemplateID } }
 
     var auditTemplate: AuditTemplate {
-        (AuditTemplate.builtIn + customTemplates).first { $0.id == auditTemplateID } ?? AuditTemplate.builtIn[0]
+        let builtIn = AuditTemplate.builtIn(for: engine)
+        return (builtIn + customTemplates).first { $0.id == auditTemplateID } ?? builtIn[0]
     }
 
     /// Starts a template and chooses it, so its name and prompt are there to fill in.

@@ -11,9 +11,12 @@ struct AuditTemplate: Codable, Hashable, Identifiable {
     static let promptAuditID = "prompt-audit"
     static let codeOverProseID = "code-over-prose"
 
-    static var builtIn: [AuditTemplate] {
-        [AuditTemplate(id: promptAuditID, name: L("Prompt Audit"), prompt: ""),
-         AuditTemplate(id: codeOverProseID, name: L("Code over Prose"), prompt: "")]
+    /// Named for who wrote them. Prompt Audit is Anthropic's only in Claude Code; Codex runs Rulebook's own.
+    /// Code over Prose follows a prompt @poteto posted, cut down to one file and to changes Rulebook can make.
+    static func builtIn(for engine: Engine) -> [AuditTemplate] {
+        [AuditTemplate(id: promptAuditID, name: engine == .claude ? L("Prompt Audit by Anthropic") : L("Prompt Audit by Rulebook"),
+                       prompt: ""),
+         AuditTemplate(id: codeOverProseID, name: L("Code over Prose by @poteto"), prompt: "")]
     }
 
     /// What the Audit button does with this template, for its tooltip.
@@ -51,8 +54,8 @@ struct AuditTemplate: Codable, Hashable, Identifiable {
     }
 
     /// A template by its id, or by a name typed on the command line.
-    static func find(_ key: String, in custom: [AuditTemplate]) -> AuditTemplate? {
-        let all = builtIn + custom
+    static func find(_ key: String, in custom: [AuditTemplate], engine: Engine) -> AuditTemplate? {
+        let all = builtIn(for: engine) + custom
         return all.first { $0.id == key } ?? all.first { $0.displayName.localizedCaseInsensitiveCompare(key) == .orderedSame }
     }
 }

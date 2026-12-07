@@ -937,27 +937,19 @@ final class AppModel {
 
     func auditCurrent() { if let d = currentDoc { audit(d) } }
 
+    /// Whether the file can be audited now: an instruction file, saved, and not already waiting or being audited.
+    /// The audit reads the file from disk, so it would leave unsaved edits out.
+    func canAudit(_ doc: Doc) -> Bool {
+        doc.skill == nil && !isDirty(doc.id) && (jobs[doc.id].map { $0.error != nil } ?? true)
+    }
+
     /// Audit one file now (ahead of anything queued).
     func audit(_ doc: Doc) {
         // Audits are written for instruction files. A skill would need its own.
-        guard doc.skill == nil else { return }
+        guard doc.skill == nil, !isDirty(doc.id) else { return }
         if let job = jobs[doc.id], job.isRunning { return }
         guard checkedCLI() != nil else { return }
         showInspector = true
-        if isDirty(doc.id) {
-            alert = AlertInfo(
-                title: L("Save before auditing?"),
-                message: L("The audit reads %@ from disk, so your unsaved edits wouldn't be included.", doc.primary.displayName),
-                actions: [
-                    .init(title: L("Save and Audit")) { [weak self] in
-                        guard let self, self.save(doc.id) else { return }
-                        self.enqueueAudits([doc.id], front: true)
-                    },
-                    .init(title: L("Audit Saved Version")) { [weak self] in self?.enqueueAudits([doc.id], front: true) },
-                    .init(title: L("Cancel"), role: .cancel) {},
-                ])
-            return
-        }
         enqueueAudits([doc.id], front: true)
     }
 

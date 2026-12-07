@@ -38,7 +38,8 @@ struct InspectorView: View {
                 if model.jobs[doc.id] != nil || model.assessments[doc.id] != nil {
                     InspectorSection("Audit") {
                         if let job = model.jobs[doc.id] {
-                            JobProgress(job: job, onCancel: { model.cancelJob(doc.id) }, onRetry: { model.audit(doc) })
+                            JobProgress(job: job, onCancel: { model.cancelJob(doc.id) }, onRetry: { model.audit(doc) },
+                                        canRetry: model.canAudit(doc))
                         }
                         if let assessment = model.assessments[doc.id] {
                             AssessmentView(doc: doc, assessment: assessment, editor: editor)
@@ -142,6 +143,7 @@ struct JobProgress: View {
     let job: AgentJob
     let onCancel: () -> Void
     let onRetry: () -> Void
+    var canRetry = true
 
     var body: some View {
         if job.isQueued {
@@ -171,7 +173,7 @@ struct JobProgress: View {
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
-                    Button("Try Again", action: onRetry)
+                    Button("Try Again", action: onRetry).disabled(!canRetry)
                     Button("Dismiss", action: onCancel)
                 }
                 .controlSize(.small)

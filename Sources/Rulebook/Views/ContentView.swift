@@ -325,7 +325,7 @@ struct DocMenu: View {
 
     var body: some View {
         Button("Audit") { model.audit(doc) }
-            .disabled(model.jobs[doc.id].map { $0.error == nil } ?? false)
+            .disabled(!model.canAudit(doc))
         if doc.siblingID != nil {
             Button("Compare AGENTS.md and CLAUDE.md") { model.openCompare(doc) }
         }
@@ -376,10 +376,15 @@ struct DocDetailView: View {
         .navigationSubtitle(model.isDirty(doc.id) ? L("%@ — Edited", doc.projectName) : doc.projectName)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
+                // Only while there's something to save, at the start of the group so the buttons after it stay put.
+                if model.isDirty(doc.id) {
+                    Button { model.save(doc.id) } label: { ToolbarTitle("Save") }
+                }
                 if doc.skill == nil {
                     Button { model.audit(doc) } label: { ToolbarTitle("Audit") }
-                        .disabled(model.jobs[doc.id].map { $0.error == nil } ?? false)
-                        .help("Check this file against its project for outdated or conflicting instructions")
+                        .disabled(!model.canAudit(doc))
+                        .help(model.isDirty(doc.id) ? L("Save your edits first. The audit reads the file from disk.")
+                                                    : L("Check this file against its project for outdated or conflicting instructions"))
                 }
                 Button { model.showInspector.toggle() } label: { Label("Inspector", systemImage: "sidebar.trailing") }
                     .help("Show or hide the inspector")

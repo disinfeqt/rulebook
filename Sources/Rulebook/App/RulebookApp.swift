@@ -211,7 +211,7 @@ struct RulebookCommands: Commands {
         CommandMenu("Tools") {
             Button("Audit This File") { model.auditCurrent() }
                 .keyboardShortcut("a", modifiers: [.command, .shift])
-                .disabled(model.currentDoc == nil || model.currentDoc?.skill != nil)
+                .disabled(!(model.currentDoc.map(model.canAudit) ?? false))
             Button("Audit All…") { model.confirmAuditAll() }
                 .keyboardShortcut("a", modifiers: [.command, .shift, .option])
             Button("Stop Audits") { model.stopAllAudits() }

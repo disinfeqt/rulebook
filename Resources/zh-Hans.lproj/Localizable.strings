@@ -36,6 +36,7 @@
 "Merge AGENTS.md and CLAUDE.md…" = "合并 AGENTS.md 和 CLAUDE.md…";
 "Audit every file that is new or has changed since its last audit" = "审查所有尚未审查或上次审查后有改动的文件";
 "Check this file against its project for outdated or conflicting instructions" = "对照项目检查这个文件里过时或互相矛盾的指令";
+"Save your edits first. The audit reads the file from disk." = "请先存储修改。审查读取的是磁盘上的文件。";
 "%d file needs attention" = "%d 个文件需要处理";
 "%d files need attention" = "%d 个文件需要处理";
 "%@ — Edited" = "%@ — 已编辑";
@@ -183,10 +184,6 @@
 "%d files were left unaudited." = "还有 %d 个文件未审查。";
 
 /* Audits */
-"Save before auditing?" = "审查前要先存储吗？";
-"The audit reads %@ from disk, so your unsaved edits wouldn't be included." = "审查读取的是磁盘上的 %@，不包含尚未存储的修改。";
-"Save and Audit" = "存储并审查";
-"Audit Saved Version" = "审查已存储的版本";
 "Audit %d file?" = "审查 %d 个文件？";
 "Audit %d files?" = "审查 %d 个文件？";
 "%1$@ reads each file and its project without changing anything. This takes about %2$d min." = "%1$@ 会读取每个文件及其所在项目，不会做任何修改。大约需要 %2$d 分钟。";

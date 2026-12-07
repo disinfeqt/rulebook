@@ -3,13 +3,13 @@
   <channel>
     <title>Rulebook</title>
     <item>
-      <title>0.2.6</title>
-      <pubDate>Mon, 07 Dec 2026 03:33:42 +0000</pubDate>
-      <sparkle:version>15</sparkle:version>
-      <sparkle:shortVersionString>0.2.6</sparkle:shortVersionString>
+      <title>0.2.7</title>
+      <pubDate>Mon, 07 Dec 2026 03:35:49 +0000</pubDate>
+      <sparkle:version>16</sparkle:version>
+      <sparkle:shortVersionString>0.2.7</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<p>Model in Settings is now a menu of the models your agent lists, by name, such as Opus 5.5 or GPT-6.2-Sol. When you haven&#x27;t picked one, it names the model audits actually use instead of saying Default.</p>]]></description>
-      <enclosure url="https://github.com/disinfeqt/rulebook/releases/download/v0.2.6/Rulebook.zip" length="4094172" type="application/octet-stream" sparkle:edSignature="lGT+COyivy0MQGDuXGaz31QLSGzyfj9lrzT4pfuQ5pif0I3AHSFetu8ip7i5bZ10yuv7YG1D20mKvLvF5MBoAA=="/>
+      <description><![CDATA[<p>The built-in audit templates are named for who wrote them: Prompt Audit by Anthropic (by Rulebook when Codex runs it), and Code over Prose by @poteto.</p>]]></description>
+      <enclosure url="https://github.com/disinfeqt/rulebook/releases/download/v0.2.7/Rulebook.zip" length="4093111" type="application/octet-stream" sparkle:edSignature="digyQru+u38hOq54gBl+k6xGRlNtfW999L4ZWf6xXm1zYxWBhrE7gzM9/hf1aoylhBYG7BEndwTu82wDBoqkDQ=="/>
     </item>
   </channel>
 </rss>

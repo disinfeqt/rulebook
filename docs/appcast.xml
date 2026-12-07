@@ -3,13 +3,13 @@
   <channel>
     <title>Rulebook</title>
     <item>
-      <title>0.2.4</title>
-      <pubDate>Mon, 07 Dec 2026 03:04:26 +0000</pubDate>
-      <sparkle:version>13</sparkle:version>
-      <sparkle:shortVersionString>0.2.4</sparkle:shortVersionString>
+      <title>0.2.5</title>
+      <pubDate>Mon, 07 Dec 2026 03:25:50 +0000</pubDate>
+      <sparkle:version>14</sparkle:version>
+      <sparkle:shortVersionString>0.2.5</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<p>A Save button appears in the toolbar while a file has unsaved edits.</p><p>Audit is grayed out until the file is saved, since the audit reads the file from disk.</p>]]></description>
-      <enclosure url="https://github.com/disinfeqt/rulebook/releases/download/v0.2.4/Rulebook.zip" length="4018294" type="application/octet-stream" sparkle:edSignature="LNR6zX5ZccNOYDGU+1LKF7qrv9OZ0yX4LZY4vSSMlU4HoDIiqbx7Qjg3iOO6nIFGYpFojYxOytJ43Ayfc3ReCg=="/>
+      <description><![CDATA[<p>Audit templates. Settings now has an audit template. Prompt Audit is still the default. Code over Prose finds the lines in a file that code, types, lints or tests could replace: what restates the code or is already enforced comes out, and a rule nothing checks yet stays, with the check to add named. New Template… lets you write your own.</p><p>Each audit is labeled with the template that ran it.</p>]]></description>
+      <enclosure url="https://github.com/disinfeqt/rulebook/releases/download/v0.2.5/Rulebook.zip" length="4057209" type="application/octet-stream" sparkle:edSignature="mlDx9hSWiYxOIO73oeMfLrVpn7joW92D3dbQ3GJA0ytPFGRk4o9fOlYVJa0Kk2FrNILWqaBd9NriHWEtxNP8CA=="/>
     </item>
   </channel>
 </rss>

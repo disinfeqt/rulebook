@@ -177,18 +177,116 @@ enum AgentService {
         return true
     }
 
-    private static func capture(_ executable: String, _ args: [String]) -> String? {
+    // MARK: Models
+
+    /// A model Settings offers: what `--model` takes, and its name.
+    struct ModelOption: Hashable, Identifiable, Sendable {
+        let id: String
+        let name: String
+        /// The model it stands for, when `id` is an alias: `claude-opus-5-5` for `opus`.
+        let resolved: String
+    }
+
+    struct ModelCatalog: Hashable, Sendable {
+        let options: [ModelOption]
+        /// The option a run gets when Settings names no model.
+        let defaultID: String
+    }
+
+    /// The models an agent offers, asked of the CLI itself. Neither question calls a model, so it costs nothing.
+    static func modelCatalog(_ engine: Engine, cli: URL) -> ModelCatalog? {
+        engine == .claude ? claudeModels(cli: cli) : codexModels(cli: cli)
+    }
+
+    /// Claude Code's `/model` answers without calling a model: the model a run gets, and the aliases it takes.
+    /// It runs with the audits' flags, so the default it names is the one audits get. Each alias is asked
+    /// about once more, for the model it stands for.
+    private static func claudeModels(cli: URL) -> ModelCatalog? {
+        guard let current = claudeModel(cli: cli, alias: nil) else { return nil }
+        // "Available: sonnet, opus, haiku, fable, best, sonnet[1m], opusplan, default, or a full model ID."
+        // The plain family names, without the variants of one.
+        let listed = current.text.firstMatch(of: /Available: ([^\n]*)/).map { String($0.1) } ?? ""
+        let aliases = (listed.components(separatedBy: ", or ").first ?? "")
+            .components(separatedBy: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty && $0.allSatisfy(\.isLetter) && !["best", "default"].contains($0) && !$0.hasSuffix("plan") }
+        guard !aliases.isEmpty else { return nil }
+        var found = [ModelOption?](repeating: nil, count: aliases.count)
+        let lock = NSLock()
+        DispatchQueue.concurrentPerform(iterations: aliases.count) { i in
+            let model = claudeModel(cli: cli, alias: aliases[i])
+            lock.lock()
+            found[i] = model.map { ModelOption(id: aliases[i], name: $0.name, resolved: $0.resolved) }
+            lock.unlock()
+        }
+        var options = found.compactMap { $0 }
+        // Two aliases for one model would be one item twice.
+        var seen = Set<String>()
+        options = options.filter { seen.insert($0.resolved).inserted }
+        if let match = options.first(where: { $0.resolved == current.resolved }) {
+            return ModelCatalog(options: options, defaultID: match.id)
+        }
+        let own = ModelOption(id: current.resolved, name: current.name, resolved: current.resolved)
+        return ModelCatalog(options: [own] + options, defaultID: own.id)
+    }
+
+    private static func claudeModel(cli: URL, alias: String?) -> (resolved: String, name: String, text: String)? {
+        var args = ["-p", "/model", "--restricted", "--strict-mcp-config", "--no-session-persistence",
+                    "--output-format", "stream-json", "--verbose"]
+        if let alias { args += ["--model", alias] }
+        guard let out = capture(cli.path, args, cwd: FileManager.default.temporaryDirectory) else { return nil }
+        var resolved = "", text = ""
+        for line in out.split(separator: "\n") {
+            guard let obj = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any] else { continue }
+            if obj["type"] as? String == "system", obj["subtype"] as? String == "init" { resolved = obj["model"] as? String ?? "" }
+            if obj["type"] as? String == "result" { text = obj["result"] as? String ?? "" }
+        }
+        guard !resolved.isEmpty else { return nil }
+        // "Current model: `Opus 5.5 (default)`"
+        let name = text.firstMatch(of: /`([^`]+)`/).map { String($0.1).replacingOccurrences(of: " (default)", with: "") }
+        return (resolved, name ?? displayName(of: resolved), text)
+    }
+
+    /// "Opus 5.5" for `claude-opus-5-5`, and for `claude-sonnet-4-5-20250929` "Sonnet 4.5". Anything else as it is.
+    static func displayName(of id: String) -> String {
+        var parts = id.split(separator: "-").map(String.init)
+        if parts.first == "claude" { parts.removeFirst() }
+        if let last = parts.last, last.count == 8, last.allSatisfy(\.isNumber) { parts.removeLast() }
+        guard parts.count > 1, let family = parts.first, family.allSatisfy(\.isLetter),
+              parts.dropFirst().allSatisfy({ $0.allSatisfy(\.isNumber) }) else { return id }
+        return family.capitalized + " " + parts.dropFirst().joined(separator: ".")
+    }
+
+    /// `codex debug models` lists the catalog, the ones its own picker shows first. It can't say which one a run
+    /// that names none gets, so Rulebook names the first one itself, and the name shown is the model that runs.
+    private static func codexModels(cli: URL) -> ModelCatalog? {
+        guard let out = capture(cli.path, ["debug", "models"]),
+              let obj = try? JSONSerialization.jsonObject(with: Data(out.utf8)) as? [String: Any],
+              let list = obj["models"] as? [[String: Any]] else { return nil }
+        let options = list.filter { $0["visibility"] as? String == "list" }
+            .sorted { ($0["priority"] as? Int ?? .max) < ($1["priority"] as? Int ?? .max) }
+            .compactMap { m -> ModelOption? in
+                guard let slug = m["slug"] as? String else { return nil }
+                return ModelOption(id: slug, name: m["display_name"] as? String ?? slug, resolved: slug)
+            }
+        guard let first = options.first else { return nil }
+        return ModelCatalog(options: options, defaultID: first.id)
+    }
+
+    private static func capture(_ executable: String, _ args: [String], cwd: URL? = nil) -> String? {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: executable)
         p.arguments = args
+        if let cwd { p.currentDirectoryURL = cwd }
         let out = Pipe()
         p.standardInput = FileHandle.nullDevice   // or a CLI that reads its input would wait forever
         p.standardOutput = out
         p.standardError = FileHandle.nullDevice
         guard (try? p.run()) != nil else { return nil }
+        // Read before waiting: output larger than the pipe holds (Codex's model list is most of a megabyte)
+        // would otherwise leave the CLI waiting to write and this waiting for it to exit.
+        let data = out.fileHandleForReading.readDataToEndOfFile()
         p.waitUntilExit()
-        let s = String(decoding: out.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let s = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
         return s.isEmpty ? nil : s
     }
 

@@ -151,6 +151,9 @@ final class AppModel {
     @ObservationIgnored var revealLineOnAppear: Int?
     /// Agent CLIs found on this Mac.
     var detected: [Engine: URL] = [:]
+    /// The models each agent offers, for Settings. Nil while they're being asked for; an agent that couldn't
+    /// say is left out, and Settings takes a typed name for it instead.
+    var modelCatalogs: [Engine: AgentService.ModelCatalog]?
     /// How Claude Code audits are paid for, from `claude auth status`.
     var billing: AgentService.Billing = .unknown
     /// The language the app launched in, to tell when a change in Settings is still pending.
@@ -160,6 +163,7 @@ final class AppModel {
     @ObservationIgnored private var watcher: FolderWatcher?
     @ObservationIgnored private var pendingSelection: String?
     @ObservationIgnored private var cliChecked = false
+    @ObservationIgnored private var agentsTask: Task<Void, Never>?
 
     init() {
         rootPath = LaunchOptions.root ?? defaults.string(forKey: Keys.root)
@@ -206,7 +210,13 @@ final class AppModel {
         set { engineChoice = newValue }
     }
 
-    var agentModel: String { (models[engine] ?? "").trimmingCharacters(in: .whitespaces) }
+    /// The model runs ask for. Without one chosen, Claude Code is left to its default, which Settings names.
+    /// Codex can't say which model it would pick, so it's given the one Settings names.
+    var agentModel: String {
+        let chosen = (models[engine] ?? "").trimmingCharacters(in: .whitespaces)
+        if chosen.isEmpty, engine == .codex { return modelCatalogs?[.codex]?.defaultID ?? "" }
+        return chosen
+    }
 
     func chooseFolder() {
         let panel = NSOpenPanel()
@@ -876,15 +886,25 @@ final class AppModel {
 
     /// Finds the installed CLIs and how Claude Code is billed, off the main thread.
     func refreshAgents() {
-        let claudeOverride = ((cliOverrides[.claude] ?? "") as NSString).expandingTildeInPath
-        Task.detached {
+        let overrides = cliOverrides.mapValues { ($0 as NSString).expandingTildeInPath }.filter { !$0.value.isEmpty }
+        modelCatalogs = nil
+        // A path typed in Settings comes a key at a time. Ask once it stops changing.
+        agentsTask?.cancel()
+        agentsTask = Task.detached {
+            try? await Task.sleep(for: .milliseconds(500))
+            if Task.isCancelled { return }
             let found = Dictionary(uniqueKeysWithValues: Engine.allCases.compactMap { e in AgentService.locate(e).map { (e, $0) } })
-            let claude = claudeOverride.isEmpty ? found[.claude] : URL(fileURLWithPath: claudeOverride)
-            let billing = claude.map(AgentService.billing(of:)) ?? .unknown
+            let cli = { (e: Engine) in overrides[e].map { URL(fileURLWithPath: $0) } ?? found[e] }
+            let billing = cli(.claude).map(AgentService.billing(of:)) ?? .unknown
             await MainActor.run {
                 AppModel.shared.detected = found
                 AppModel.shared.billing = billing
             }
+            let catalogs = Dictionary(uniqueKeysWithValues: Engine.allCases.compactMap { e in
+                cli(e).flatMap { AgentService.modelCatalog(e, cli: $0) }.map { (e, $0) }
+            })
+            if Task.isCancelled { return }
+            await MainActor.run { AppModel.shared.modelCatalogs = catalogs }
         }
     }
 

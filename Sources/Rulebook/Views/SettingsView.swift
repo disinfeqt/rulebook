@@ -38,9 +38,7 @@ struct SettingsView: View {
                         Text(verbatim: engine.name).tag(engine)
                     }
                 }
-                TextField("Model", text: Binding(get: { model.models[engine] ?? "" },
-                                                 set: { model.models[engine] = $0.isEmpty ? nil : $0 }),
-                          prompt: Text("Default"))
+                modelRow(engine)
                 TextField("Command", text: Binding(get: { model.cliOverrides[engine] ?? "" },
                                                    set: { model.cliOverrides[engine] = $0.isEmpty ? nil : $0 }),
                           prompt: Text(model.detected[engine]?.path.tildePath ?? L("Not found")))
@@ -67,6 +65,36 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(width: 520)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The agent's models by name, with the one runs get checked when none is chosen. Choosing that one again
+    /// leaves the choice to the agent. An agent that can't list its models takes a typed name instead.
+    @ViewBuilder private func modelRow(_ engine: Engine) -> some View {
+        // Runs ignore spaces typed on their own, so the picker does too.
+        let chosen = (model.models[engine] ?? "").trimmingCharacters(in: .whitespaces)
+        if let catalogs = model.modelCatalogs, let catalog = catalogs[engine] {
+            let options = catalog.options
+            // A full name typed before shows as the alias it stands for, or as itself.
+            let shown = chosen.isEmpty ? catalog.defaultID : (options.first { $0.resolved == chosen }?.id ?? chosen)
+            Picker("Model", selection: Binding(get: { shown }, set: { id in
+                model.models[engine] = id == catalog.defaultID ? nil : id
+            })) {
+                ForEach(options) { Text(verbatim: $0.name).tag($0.id) }
+                if !options.contains(where: { $0.id == shown }) {
+                    Divider()
+                    Text(verbatim: shown).tag(shown)
+                }
+            }
+        } else if model.modelCatalogs == nil {
+            // Still asking the agent.
+            Picker("Model", selection: .constant(chosen)) {
+                Text(verbatim: chosen.isEmpty ? L("Default") : chosen).tag(chosen)
+            }
+            .disabled(true)
+        } else {
+            TextField("Model", text: Binding(get: { chosen }, set: { model.models[engine] = $0.isEmpty ? nil : $0 }),
+                      prompt: Text("Default"))
+        }
     }
 
     /// The picker's last item, which starts a template instead of choosing one.

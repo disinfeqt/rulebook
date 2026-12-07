@@ -45,6 +45,9 @@ enum CLI {
             print("No audit template called \(key)")
             return
         }
+        // As in the app: Codex is given the model its list starts with, since it can't say which it would pick.
+        let model = LaunchOptions.value("--model")
+            ?? (engine == .codex ? AgentService.modelCatalog(.codex, cli: cli)?.defaultID : nil) ?? ""
         let projectRoot = URL(fileURLWithPath: doc.projectID, isDirectory: true)
         let rel = Scanner.relative(doc.primary.url, to: projectRoot) ?? doc.primary.name
         let started = Date()
@@ -53,7 +56,7 @@ enum CLI {
         Task.detached {
             do {
                 var a = try await AgentService.audit(engine: engine, template: template, relativePath: rel, cwd: projectRoot,
-                                                     cli: cli, model: LaunchOptions.value("--model") ?? "", language: .active) { step in
+                                                     cli: cli, model: model, language: .active) { step in
                     print(String(format: "  %5.1fs  %@", Date().timeIntervalSince(started), step))
                 }
                 a.contentHash = AppModel.hash(doc.primary.content)

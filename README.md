@@ -71,7 +71,7 @@ Audits and merges run through an agent CLI you already have, with its existing l
 
 When a run fails, Rulebook shows what the agent reported, tries once more if the failure looks temporary, and pauses the queue if the agent has hit its usage limit. Details of every failed run go to `~/Library/Logs/Rulebook/agent.log`.
 
-Rulebook uses the first one it finds. Settings lets you pick the agent, a model (the CLI's default otherwise) and the command's path. Runs count toward that login's usage. A typical audit takes about a minute.
+Rulebook uses the first one it finds. Settings lets you pick the agent, one of the models it lists, and the command's path. The model menu names the one runs get when you don't pick: Claude Code's default, or for Codex the first in its list, which Rulebook then asks for by name. Runs count toward that login's usage. A typical audit takes about a minute.
 
 ## Keys
 

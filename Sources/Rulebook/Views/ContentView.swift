@@ -404,6 +404,7 @@ struct ToolbarTitle: View {
 struct DocDetailView: View {
     let doc: Doc
     @Environment(AppModel.self) private var model
+    @Environment(\.openSettings) private var openSettings
     @State private var editor = EditorController()
 
     var body: some View {
@@ -426,10 +427,25 @@ struct DocDetailView: View {
                     Button { model.save(doc.id) } label: { ToolbarTitle("Save") }
                 }
                 if doc.skill == nil {
-                    Button { model.audit(doc) } label: { ToolbarTitle("Audit") }
-                        .disabled(!model.canAudit(doc))
-                        .help(model.isDirty(doc.id) ? L("Save your edits first. The audit reads the file from disk.")
-                                                    : model.auditTemplate.help)
+                    // A click audits with the template chosen last. The arrow chooses another and audits with it.
+                    Menu {
+                        ForEach(AuditTemplate.builtIn(for: model.engine) + model.customTemplates) { template in
+                            Toggle(template.displayName, isOn: Binding(get: { model.auditTemplateID == template.id },
+                                                                       set: { _ in
+                                                                           model.auditTemplateID = template.id
+                                                                           model.audit(doc)
+                                                                       }))
+                        }
+                        Divider()
+                        Button("Edit Templates…") { openSettings() }
+                    } label: {
+                        ToolbarTitle("Audit")
+                    } primaryAction: {
+                        model.audit(doc)
+                    }
+                    .disabled(!model.canAudit(doc))
+                    .help(model.isDirty(doc.id) ? L("Save your edits first. The audit reads the file from disk.")
+                                                : model.auditTemplate.help)
                 }
                 Button { model.showInspector.toggle() } label: { Label("Inspector", systemImage: "sidebar.trailing") }
                     .help("Show or hide the inspector")

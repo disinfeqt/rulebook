@@ -248,6 +248,7 @@
 "Prompt" = "提示词";
 "What to look for in the file" = "要在文件里查找什么";
 "Delete Template" = "删除模板";
+"Edit Templates…" = "编辑模板…";
 "Find the lines that code, types, lints or tests could replace" = "找出可以用代码、类型、lint 或测试取代的内容";
 "Audit this file with “%@”" = "用“%@”审查这个文件";
 

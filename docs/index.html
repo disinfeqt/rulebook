@@ -20,6 +20,7 @@
 <link rel="alternate" hreflang="en" href="https://rulebook.duxi.ao/">
 <link rel="alternate" hreflang="zh-Hans" href="https://rulebook.duxi.ao/zh/">
 <link rel="stylesheet" href="site.css">
+<script>document.documentElement.classList.add("tabbed")</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -37,75 +38,118 @@
   </div>
 </header>
 
-<main class="column">
-  <div class="opening">
-    <p class="lede">Rulebook finds every <code>CLAUDE.md</code>, <code>AGENTS.md</code> and skill your coding agents read, across all your projects. It shows which ones have drifted apart, which ones an agent never sees, and which were written for last year's models. Then it helps you fix them.</p>
-    <div class="get">
-      <a class="download" href="https://github.com/disinfeqt/rulebook/releases/latest/download/Rulebook.zip">Download for macOS</a>
-      <p>Free and open source. Needs macOS 14 or later.</p>
-    </div>
+<div class="column opening">
+  <p class="lede">Rulebook finds every <code>CLAUDE.md</code>, <code>AGENTS.md</code> and skill your coding agents read, across all your projects. It shows which ones have drifted apart, which ones an agent never sees, and which were written for last year's models. Then it helps you fix them, and commit the fixes everywhere at once.</p>
+  <div class="get">
+    <a class="download" href="https://github.com/disinfeqt/rulebook/releases/latest/download/Rulebook.zip">Download for macOS <span class="version">0.2.9</span></a>
+    <p>Free and open source. Needs macOS 14 or later.</p>
   </div>
+</div>
 
-  <figure><img src="screenshots/overview.webp" width="2720" height="1720" alt="Every instruction file in a projects folder, which agents read it, and the ones that need attention at the top"></figure>
+<!-- Laid out like the app: a sidebar with the same switch, and the side it chooses beside it. -->
+<div class="column app">
+  <nav class="sidebar" aria-label="What Rulebook does">
+    <div class="switch" role="tablist">
+      <a role="tab" id="tab-rules" href="#rules" aria-controls="rules" aria-selected="true">Rules</a>
+      <a role="tab" id="tab-skills" href="#skills" aria-controls="skills">Skills</a>
+      <a role="tab" id="tab-git" href="#git" aria-controls="git">Git</a>
+    </div>
+    <ul class="topics on" data-pane="rules">
+      <li><a href="#projects">All Projects</a></li>
+      <li><a href="#readers">Who Reads What</a></li>
+      <li><a href="#compare">Compare and Merge</a></li>
+      <li><a href="#repeated">Repeated Rules</a></li>
+      <li><a href="#audit">Audits</a></li>
+    </ul>
+    <ul class="topics" data-pane="skills">
+      <li><a href="#all-skills">All Skills</a></li>
+      <li><a href="#skill-fixes">Fixes</a></li>
+    </ul>
+    <ul class="topics" data-pane="git">
+      <li><a href="#commit">Commit and Push</a></li>
+      <li><a href="#what-goes-in">What Goes In</a></li>
+    </ul>
+  </nav>
 
-  <section>
-    <h2>See what each agent actually reads</h2>
-    <p>Claude Code reads <code>CLAUDE.md</code>. Codex, Cursor and most other agents read <code>AGENTS.md</code>. When a project has both, Rulebook works out how they relate and tells you who reads each file.</p>
-    <dl class="states">
-      <dt>Linked</dt><dd><code>CLAUDE.md</code> only imports <code>AGENTS.md</code>, or is a symlink to it. Every agent reads the same file.</dd>
-      <dt>Layered</dt><dd><code>CLAUDE.md</code> imports <code>AGENTS.md</code> and adds rules only Claude Code gets.</dd>
-      <dt>Duplicated</dt><dd>Two identical copies. Rulebook shows one and saves both.</dd>
-      <dt>Diverged</dt><dd>Two files with different content, so each agent misses rules the other one gets.</dd>
-      <dt>Skipped</dt><dd>An <code>AGENTS.md</code> that Claude Code never loads, because a <code>CLAUDE.local.md</code> or a parent <code>CLAUDE.md</code> takes its place.</dd>
-    </dl>
-    <figure><img src="screenshots/editor.webp" width="2720" height="1720" loading="lazy" alt="Editing a CLAUDE.md that has diverged from its AGENTS.md. The inspector lists what is wrong with it, and the bar under the editor says who reads it"></figure>
-  </section>
+  <main class="panes">
+    <div class="pane on" id="rules" role="tabpanel" aria-labelledby="tab-rules">
+      <section id="projects">
+        <h2>Every instruction file in one table</h2>
+        <p>Point Rulebook at the folder that holds your projects. It lists every instruction file, which agents read it and how much context it takes, with the ones that need attention first.</p>
+        <figure><img src="screenshots/overview.webp" width="2720" height="1720" alt="Every instruction file in a projects folder, which agents read it, and the ones that need attention at the top"></figure>
+      </section>
 
-  <section>
-    <h2>Compare and merge files that drifted</h2>
-    <p>When two files have drifted apart, Compare puts them side by side. Merge asks your agent to combine them into one <code>AGENTS.md</code> and a <code>CLAUDE.md</code> that imports it. You review the result before anything is saved.</p>
-    <figure><img src="screenshots/compare.webp" width="2720" height="1720" loading="lazy" alt="AGENTS.md and CLAUDE.md side by side, with the lines only one agent sees highlighted"></figure>
-  </section>
+      <section id="readers">
+        <h2>See what each agent actually reads</h2>
+        <p>Claude Code reads <code>CLAUDE.md</code>. Codex, Cursor and most other agents read <code>AGENTS.md</code>. When a project has both, Rulebook works out how they relate and tells you who reads each file.</p>
+        <dl class="states">
+          <dt>Linked</dt><dd><code>CLAUDE.md</code> only imports <code>AGENTS.md</code>, or is a symlink to it. Every agent reads the same file.</dd>
+          <dt>Layered</dt><dd><code>CLAUDE.md</code> imports <code>AGENTS.md</code> and adds rules only Claude Code gets.</dd>
+          <dt>Duplicated</dt><dd>Two identical copies. Rulebook shows one and saves both.</dd>
+          <dt>Diverged</dt><dd>Two files with different content, so each agent misses rules the other one gets.</dd>
+          <dt>Skipped</dt><dd>An <code>AGENTS.md</code> that Claude Code never loads, because a <code>CLAUDE.local.md</code> or a parent <code>CLAUDE.md</code> takes its place.</dd>
+        </dl>
+        <figure><img src="screenshots/editor.webp" width="2720" height="1720" loading="lazy" alt="Editing a CLAUDE.md that has diverged from its AGENTS.md. The inspector lists what is wrong with it, and the bar under the editor says who reads it"></figure>
+      </section>
 
-  <section>
-    <h2>Find the rules you repeat across projects</h2>
-    <p>Repeated Rules lists the rules written into more than one project, like “Use pnpm, never npm or yarn” in eight <code>AGENTS.md</code> files, and groups the ones worded differently. Move one to your global files and Rulebook adds it to <code>~/.claude/CLAUDE.md</code> and <code>~/.codex/AGENTS.md</code>, then takes the copies out of each project for you to review.</p>
-    <figure><img src="screenshots/repeated.webp" width="2720" height="1720" loading="lazy" alt="Repeated Rules: a rule written into eight projects, one of them in different words, with where each copy is"></figure>
-  </section>
+      <section id="compare">
+        <h2>Compare and merge files that drifted</h2>
+        <p>When two files have drifted apart, Compare puts them side by side. Merge asks your agent to combine them into one <code>AGENTS.md</code> and a <code>CLAUDE.md</code> that imports it. You review the result before anything is saved.</p>
+        <figure><img src="screenshots/compare.webp" width="2720" height="1720" loading="lazy" alt="AGENTS.md and CLAUDE.md side by side, with the lines only one agent sees highlighted"></figure>
+      </section>
 
-  <section>
-    <h2>Get every skill to every agent</h2>
-    <p>Switch the sidebar from Rules to Skills and Rulebook lists the skills in each project and in your home folder: which agents load each one, where it was installed from, and what its name and description cost in every session.</p>
-    <p>Claude Code only looks in <code>.claude/skills</code>. Codex and most other agents look in <code>.agents/skills</code>. Rulebook finds the skills only one of them gets, the copies that have drifted apart and the links that point nowhere, and offers the fix. Skills installed with <code>npx skills</code> are grouped by where they came from, so forty from one repository are one row.</p>
-    <figure><img src="screenshots/skills.webp" width="2720" height="1720" loading="lazy" alt="The skills in every project: which agents load each one, where it was installed from, and the ones that need attention at the top"></figure>
-  </section>
+      <section id="repeated">
+        <h2>Find the rules you repeat across projects</h2>
+        <p>Repeated Rules lists the rules written into more than one project, like “Use pnpm, never npm or yarn” in eight <code>AGENTS.md</code> files, and groups the ones worded differently. Move one to your global files and Rulebook adds it to <code>~/.claude/CLAUDE.md</code> and <code>~/.codex/AGENTS.md</code>, then takes the copies out of each project for you to review.</p>
+        <figure><img src="screenshots/repeated.webp" width="2720" height="1720" loading="lazy" alt="Repeated Rules: a rule written into eight projects, one of them in different words, with where each copy is"></figure>
+      </section>
 
-  <section>
-    <h2>Audit with the agent you already use</h2>
-    <p>An audit checks a file against its project. It looks for instructions written for older models, commands and paths that no longer exist, and rules that contradict each other. You get a verdict, findings that jump to the text they are about, and suggested edits as a diff.</p>
-    <p>Templates in Settings change what an audit looks for. <strong>Code over Prose</strong>, after <a href="https://x.com/poteto/status/2128593148456898836">a prompt by @poteto</a>, finds the lines that code, types, lints or tests could say instead, and you can write your own.</p>
-    <p>Audits run through <strong>Claude Code</strong> or <strong>Codex</strong> with your existing login, and they can't change your files. The app and its audits come in English and Simplified Chinese.</p>
-    <figure><img src="screenshots/audit.webp" width="2720" height="1720" loading="lazy" alt="An audit in the inspector: a one-line verdict and a list of findings"></figure>
-  </section>
+      <section id="audit">
+        <h2>Audit with the agent you already use</h2>
+        <p>An audit checks a file against its project. It looks for instructions written for older models, commands and paths that no longer exist, and rules that contradict each other. You get a verdict, findings that jump to the text they are about, and suggested edits as a diff.</p>
+        <p>The arrow beside Audit picks what it looks for: <strong>Prompt Audit</strong>, Anthropic's own in Claude Code, <strong>Code over Prose</strong>, after <a href="https://x.com/poteto/status/2128593148456898836">a prompt by @poteto</a>, which finds the lines that code, types, lints or tests could say instead, or a template you write.</p>
+        <p>Audits run through <strong>Claude Code</strong> or <strong>Codex</strong> with your existing login, and they can't change your files. The app and its audits come in English and Simplified Chinese.</p>
+        <figure><img src="screenshots/audit.webp" width="2720" height="1720" loading="lazy" alt="An audit in the inspector: a one-line verdict and a list of findings"></figure>
+      </section>
+    </div>
 
-  <section class="install" id="install">
-    <h2>Install</h2>
-    <ol>
-      <li><a href="https://github.com/disinfeqt/rulebook/releases/latest/download/Rulebook.zip">Download Rulebook.zip</a> and open it.</li>
-      <li>Drag Rulebook to your Applications folder and open it.</li>
-      <li>Choose the folder that holds your projects.</li>
-    </ol>
-    <p>Rulebook is signed and notarized by Apple, and runs on Apple silicon and Intel Macs. It checks for new versions and offers to install them.</p>
-    <p>You can also <a href="https://github.com/disinfeqt/rulebook">build it from source</a> with Xcode 26 or later.</p>
-  </section>
-</main>
+    <div class="pane" id="skills" role="tabpanel" aria-labelledby="tab-skills">
+      <section id="all-skills">
+        <h2>Get every skill to every agent</h2>
+        <p>Switch the sidebar from Rules to Skills and Rulebook lists the skills in each project and in your home folder: which agents load each one, where it was installed from, and what its name and description cost in every session.</p>
+        <p>Skills installed with <code>npx skills</code> are grouped by where they came from, so forty from one repository are one row.</p>
+        <figure><img src="screenshots/skills.webp" width="2720" height="1720" loading="lazy" alt="The skills in every project: which agents load each one, where it was installed from, and the ones that need attention at the top"></figure>
+      </section>
+
+      <section id="skill-fixes">
+        <h2>Fix the skills one agent can't see</h2>
+        <p>Claude Code only looks in <code>.claude/skills</code>. Codex and most other agents look in <code>.agents/skills</code>. Rulebook finds the skills only one of them gets, the copies that have drifted apart and the links that point nowhere, and offers the fix: a link where the other agent looks, links in place of identical copies, or the folder layout <code>npx skills</code> writes.</p>
+      </section>
+    </div>
+
+    <div class="pane" id="git" role="tabpanel" aria-labelledby="tab-git">
+      <section id="commit">
+        <h2>Commit every project's rules at once</h2>
+        <p>Edit rules across a dozen projects, then send them off together. The Git tab lists each project whose agent files changed, with every file's diff and the commits not pushed yet. Commit &amp; Push saves what's still open, commits and pushes, for one project or all of them.</p>
+        <figure><img src="screenshots/git.webp" width="2720" height="1720" loading="lazy" alt="The Git tab: projects with changed agent files in the sidebar, one project's CLAUDE.md diff, and the commit message with Commit and Push under it"></figure>
+      </section>
+
+      <section id="what-goes-in">
+        <h2>Only agent files go in</h2>
+        <p>A commit takes <code>CLAUDE.md</code>, <code>AGENTS.md</code>, <code>CLAUDE.local.md</code>, skills and <code>skills-lock.json</code>, and nothing else. The code you're in the middle of stays as it is, staged or not.</p>
+        <p>The message names what changed, like “Update CLAUDE.md and AGENTS.md”, unless you write one. Git runs with your own name, signing and hooks.</p>
+      </section>
+    </div>
+  </main>
+</div>
 
 <footer>
   <div class="column">
-    <span>Rulebook is released under the MIT License.</span>
+    <span>Made by <a href="https://duxi.ao">Du Xiao</a>. Released under the MIT License.</span>
     <a href="https://github.com/disinfeqt/rulebook">Source on GitHub</a>
   </div>
 </footer>
 
+<script src="site.js"></script>
 </body>
 </html>

@@ -20,6 +20,7 @@
 <link rel="alternate" hreflang="en" href="https://rulebook.duxi.ao/">
 <link rel="alternate" hreflang="zh-Hans" href="https://rulebook.duxi.ao/zh/">
 <link rel="stylesheet" href="../site.css">
+<script>document.documentElement.classList.add("tabbed")</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -37,75 +38,118 @@
   </div>
 </header>
 
-<main class="column">
-  <div class="opening">
-    <p class="lede">Rulebook 会找出所有项目里编程智能体读取的 <code>CLAUDE.md</code>、<code>AGENTS.md</code> 和技能，告诉你哪些已经互相不一致，哪些根本没被读到，哪些还是为去年的模型写的，然后帮你把它们修好。</p>
-    <div class="get">
-      <a class="download" href="https://github.com/disinfeqt/rulebook/releases/latest/download/Rulebook.zip">下载 macOS 版</a>
-      <p>免费开源，需要 macOS 14 或更高版本。</p>
-    </div>
+<div class="column opening">
+  <p class="lede">Rulebook 会找出所有项目里编程智能体读取的 <code>CLAUDE.md</code>、<code>AGENTS.md</code> 和技能，告诉你哪些已经互相不一致，哪些根本没被读到，哪些还是为去年的模型写的，然后帮你把它们修好，再一次性提交到所有项目。</p>
+  <div class="get">
+    <a class="download" href="https://github.com/disinfeqt/rulebook/releases/latest/download/Rulebook.zip">下载 macOS 版 <span class="version">0.2.9</span></a>
+    <p>免费开源，需要 macOS 14 或更高版本。</p>
   </div>
+</div>
 
-  <figure><img src="../screenshots/zh/overview.webp" width="2720" height="1720" alt="项目文件夹里的所有指令文件、由哪些智能体读取，需要处理的排在最前"></figure>
+<!-- 布局和应用一样：边栏里是同一个切换器，旁边是它选中的那一侧。 -->
+<div class="column app">
+  <nav class="sidebar" aria-label="Rulebook 能做什么">
+    <div class="switch" role="tablist">
+      <a role="tab" id="tab-rules" href="#rules" aria-controls="rules" aria-selected="true">规则</a>
+      <a role="tab" id="tab-skills" href="#skills" aria-controls="skills">技能</a>
+      <a role="tab" id="tab-git" href="#git" aria-controls="git">Git</a>
+    </div>
+    <ul class="topics on" data-pane="rules">
+      <li><a href="#projects">所有项目</a></li>
+      <li><a href="#readers">谁读哪个文件</a></li>
+      <li><a href="#compare">对比与合并</a></li>
+      <li><a href="#repeated">重复的规则</a></li>
+      <li><a href="#audit">审查</a></li>
+    </ul>
+    <ul class="topics" data-pane="skills">
+      <li><a href="#all-skills">所有技能</a></li>
+      <li><a href="#skill-fixes">修复</a></li>
+    </ul>
+    <ul class="topics" data-pane="git">
+      <li><a href="#commit">提交并推送</a></li>
+      <li><a href="#what-goes-in">提交哪些文件</a></li>
+    </ul>
+  </nav>
 
-  <section>
-    <h2>看清每个智能体实际读到了什么</h2>
-    <p>Claude Code 读 <code>CLAUDE.md</code>，Codex、Cursor 和大多数其他智能体读 <code>AGENTS.md</code>。当一个项目里两者都有时，Rulebook 会判断它们之间的关系，并告诉你每个文件由谁读取。</p>
-    <dl class="states">
-      <dt>已关联</dt><dd><code>CLAUDE.md</code> 只是导入 <code>AGENTS.md</code>，或是指向它的符号链接。所有智能体读的是同一份文件。</dd>
-      <dt>分层</dt><dd><code>CLAUDE.md</code> 导入了 <code>AGENTS.md</code>，并补充了只给 Claude Code 的规则。</dd>
-      <dt>内容重复</dt><dd>两份完全相同的副本。Rulebook 只显示一份，存储时同时写入两份。</dd>
-      <dt>内容不一致</dt><dd>两份内容不同的文件，每个智能体都读不到另一方的规则。</dd>
-      <dt>被跳过</dt><dd><code>AGENTS.md</code> 被 <code>CLAUDE.local.md</code> 或上级目录的 <code>CLAUDE.md</code> 取代，Claude Code 不会加载它。</dd>
-    </dl>
-    <figure><img src="../screenshots/zh/editor.webp" width="2720" height="1720" loading="lazy" alt="正在编辑一份与 AGENTS.md 不一致的 CLAUDE.md，检查器里列出它的问题，编辑器下方的状态栏显示谁在读取它"></figure>
-  </section>
+  <main class="panes">
+    <div class="pane on" id="rules" role="tabpanel" aria-labelledby="tab-rules">
+      <section id="projects">
+        <h2>一张表看清所有指令文件</h2>
+        <p>选择存放各个项目的文件夹，Rulebook 会列出每一份指令文件、由哪些智能体读取、占用多少上下文，需要处理的排在最前。</p>
+        <figure><img src="../screenshots/zh/overview.webp" width="2720" height="1720" alt="项目文件夹里的所有指令文件、由哪些智能体读取，需要处理的排在最前"></figure>
+      </section>
 
-  <section>
-    <h2>对比并合并已经不一致的文件</h2>
-    <p>两份文件出现差异时，“对比”会把它们并排显示。“合并”会让你的智能体把两者合成一份 <code>AGENTS.md</code>，以及一份导入它的 <code>CLAUDE.md</code>。存储之前，你可以先检查结果。</p>
-    <figure><img src="../screenshots/zh/compare.webp" width="2720" height="1720" loading="lazy" alt="AGENTS.md 和 CLAUDE.md 并排显示，只有一方能读到的行被高亮"></figure>
-  </section>
+      <section id="readers">
+        <h2>看清每个智能体实际读到了什么</h2>
+        <p>Claude Code 读 <code>CLAUDE.md</code>，Codex、Cursor 和大多数其他智能体读 <code>AGENTS.md</code>。当一个项目里两者都有时，Rulebook 会判断它们之间的关系，并告诉你每个文件由谁读取。</p>
+        <dl class="states">
+          <dt>已关联</dt><dd><code>CLAUDE.md</code> 只是导入 <code>AGENTS.md</code>，或是指向它的符号链接。所有智能体读的是同一份文件。</dd>
+          <dt>分层</dt><dd><code>CLAUDE.md</code> 导入了 <code>AGENTS.md</code>，并补充了只给 Claude Code 的规则。</dd>
+          <dt>内容重复</dt><dd>两份完全相同的副本。Rulebook 只显示一份，存储时同时写入两份。</dd>
+          <dt>内容不一致</dt><dd>两份内容不同的文件，每个智能体都读不到另一方的规则。</dd>
+          <dt>被跳过</dt><dd><code>AGENTS.md</code> 被 <code>CLAUDE.local.md</code> 或上级目录的 <code>CLAUDE.md</code> 取代，Claude Code 不会加载它。</dd>
+        </dl>
+        <figure><img src="../screenshots/zh/editor.webp" width="2720" height="1720" loading="lazy" alt="正在编辑一份与 AGENTS.md 不一致的 CLAUDE.md，检查器里列出它的问题，编辑器下方的状态栏显示谁在读取它"></figure>
+      </section>
 
-  <section>
-    <h2>找出在各个项目里重复的规则</h2>
-    <p>“重复的规则”会列出写在多个项目里的规则，比如八份 <code>AGENTS.md</code> 里都有的“Use pnpm, never npm or yarn”，措辞不同的也会归在一起。把一条规则移到全局文件后，Rulebook 会把它加到 <code>~/.claude/CLAUDE.md</code> 和 <code>~/.codex/AGENTS.md</code>，再从各个项目中移除，存储前你可以先检查。</p>
-    <figure><img src="../screenshots/zh/repeated.webp" width="2720" height="1720" loading="lazy" alt="重复的规则：一条写在八个项目里的规则，其中一份措辞不同，并列出每一份所在的位置"></figure>
-  </section>
+      <section id="compare">
+        <h2>对比并合并已经不一致的文件</h2>
+        <p>两份文件出现差异时，“对比”会把它们并排显示。“合并”会让你的智能体把两者合成一份 <code>AGENTS.md</code>，以及一份导入它的 <code>CLAUDE.md</code>。存储之前，你可以先检查结果。</p>
+        <figure><img src="../screenshots/zh/compare.webp" width="2720" height="1720" loading="lazy" alt="AGENTS.md 和 CLAUDE.md 并排显示，只有一方能读到的行被高亮"></figure>
+      </section>
 
-  <section>
-    <h2>让每个智能体都用上每个技能</h2>
-    <p>把边栏从“规则”切换到“技能”，Rulebook 会列出每个项目和个人文件夹里的技能：由哪些智能体加载、从哪里安装，以及它的名称和描述在每次会话中占用多少上下文。</p>
-    <p>Claude Code 只在 <code>.claude/skills</code> 里查找，Codex 和大多数其他智能体在 <code>.agents/skills</code> 里查找。Rulebook 会找出只有一方能用到的技能、内容已经不一致的副本和失效的链接，并给出修复办法。用 <code>npx skills</code> 安装的技能按来源归在一起，同一个仓库的四十个技能只占一行。</p>
-    <figure><img src="../screenshots/zh/skills.webp" width="2720" height="1720" loading="lazy" alt="所有项目里的技能：由哪些智能体加载、从哪里安装，需要处理的排在最前"></figure>
-  </section>
+      <section id="repeated">
+        <h2>找出在各个项目里重复的规则</h2>
+        <p>“重复的规则”会列出写在多个项目里的规则，比如八份 <code>AGENTS.md</code> 里都有的“Use pnpm, never npm or yarn”，措辞不同的也会归在一起。把一条规则移到全局文件后，Rulebook 会把它加到 <code>~/.claude/CLAUDE.md</code> 和 <code>~/.codex/AGENTS.md</code>，再从各个项目中移除，存储前你可以先检查。</p>
+        <figure><img src="../screenshots/zh/repeated.webp" width="2720" height="1720" loading="lazy" alt="重复的规则：一条写在八个项目里的规则，其中一份措辞不同，并列出每一份所在的位置"></figure>
+      </section>
 
-  <section>
-    <h2>用你已经在用的智能体来审查</h2>
-    <p>审查会对照项目检查一个文件：为旧模型写的指令、已经不存在的命令和路径、互相矛盾的规则。你会得到一句结论、可以跳转到对应原文的问题列表，以及以差异形式呈现的修改建议。</p>
-    <p>设置里的审查模板决定审查查找什么。<strong>代码胜于文字</strong>源自 <a href="https://x.com/poteto/status/2128593148456898836">@poteto 的一段提示词</a>，会找出可以改由代码、类型、lint 或测试表达的内容，你也可以自己写模板。</p>
-    <p>审查通过 <strong>Claude Code</strong> 或 <strong>Codex</strong> 运行，使用你已有的登录，并且无法修改你的文件。应用界面和审查结果都支持简体中文和英文。</p>
-    <figure><img src="../screenshots/zh/audit.webp" width="2720" height="1720" loading="lazy" alt="检查器里的一次审查：一句话结论和问题列表"></figure>
-  </section>
+      <section id="audit">
+        <h2>用你已经在用的智能体来审查</h2>
+        <p>审查会对照项目检查一个文件：为旧模型写的指令、已经不存在的命令和路径、互相矛盾的规则。你会得到一句结论、可以跳转到对应原文的问题列表，以及以差异形式呈现的修改建议。</p>
+        <p>“审查”旁边的箭头可以选择审查模板：Claude Code 里 Anthropic 自己的<strong>提示词审查</strong>；源自 <a href="https://x.com/poteto/status/2128593148456898836">@poteto 的一段提示词</a>的<strong>代码胜于文字</strong>，会找出可以改由代码、类型、lint 或测试表达的内容；也可以用你自己写的模板。</p>
+        <p>审查通过 <strong>Claude Code</strong> 或 <strong>Codex</strong> 运行，使用你已有的登录，并且无法修改你的文件。应用界面和审查结果都支持简体中文和英文。</p>
+        <figure><img src="../screenshots/zh/audit.webp" width="2720" height="1720" loading="lazy" alt="检查器里的一次审查：一句话结论和问题列表"></figure>
+      </section>
+    </div>
 
-  <section class="install" id="install">
-    <h2>安装</h2>
-    <ol>
-      <li><a href="https://github.com/disinfeqt/rulebook/releases/latest/download/Rulebook.zip">下载 Rulebook.zip</a> 并打开。</li>
-      <li>把 Rulebook 拖到“应用程序”文件夹，然后打开它。</li>
-      <li>选择存放各个项目的文件夹。</li>
-    </ol>
-    <p>Rulebook 已由 Apple 签名并公证，支持 Apple 芯片和 Intel 芯片的 Mac。它会自动检查新版本，并提示你安装。</p>
-    <p>你也可以用 Xcode 26 或更高版本<a href="https://github.com/disinfeqt/rulebook">从源代码构建</a>。</p>
-  </section>
-</main>
+    <div class="pane" id="skills" role="tabpanel" aria-labelledby="tab-skills">
+      <section id="all-skills">
+        <h2>让每个智能体都用上每个技能</h2>
+        <p>把边栏从“规则”切换到“技能”，Rulebook 会列出每个项目和个人文件夹里的技能：由哪些智能体加载、从哪里安装，以及它的名称和描述在每次会话中占用多少上下文。</p>
+        <p>用 <code>npx skills</code> 安装的技能按来源归在一起，同一个仓库的四十个技能只占一行。</p>
+        <figure><img src="../screenshots/zh/skills.webp" width="2720" height="1720" loading="lazy" alt="所有项目里的技能：由哪些智能体加载、从哪里安装，需要处理的排在最前"></figure>
+      </section>
+
+      <section id="skill-fixes">
+        <h2>修好只有一方能用到的技能</h2>
+        <p>Claude Code 只在 <code>.claude/skills</code> 里查找，Codex 和大多数其他智能体在 <code>.agents/skills</code> 里查找。Rulebook 会找出只有一方能用到的技能、内容已经不一致的副本和失效的链接，并给出修复办法：在另一方查找的位置加上链接、用链接代替完全相同的副本，或者换成 <code>npx skills</code> 使用的文件夹结构。</p>
+      </section>
+    </div>
+
+    <div class="pane" id="git" role="tabpanel" aria-labelledby="tab-git">
+      <section id="commit">
+        <h2>一次提交所有项目里的规则</h2>
+        <p>在十几个项目里改完规则，再一起提交。“Git”页会列出智能体文件有改动的每个项目，显示每个文件的差异和还没推送的提交。“提交并推送”会先存储还开着的修改，再提交并推送，一个项目或全部项目都行。</p>
+        <figure><img src="../screenshots/zh/git.webp" width="2720" height="1720" loading="lazy" alt="Git 页：边栏列出智能体文件有改动的项目，右侧是一个项目的 CLAUDE.md 差异，下方是提交说明和“提交并推送”按钮"></figure>
+      </section>
+
+      <section id="what-goes-in">
+        <h2>只提交智能体文件</h2>
+        <p>提交只包含 <code>CLAUDE.md</code>、<code>AGENTS.md</code>、<code>CLAUDE.local.md</code>、技能和 <code>skills-lock.json</code>，不会带上别的。你正在写的代码保持原样，暂存了的也一样。</p>
+        <p>提交说明会写明改了什么，比如“Update CLAUDE.md and AGENTS.md”，你也可以自己写。Git 使用你自己的用户名、签名和钩子。</p>
+      </section>
+    </div>
+  </main>
+</div>
 
 <footer>
   <div class="column">
-    <span>Rulebook 以 MIT 许可证发布。</span>
+    <span>由 <a href="https://duxi.ao">Du Xiao</a> 制作，以 MIT 许可证发布。</span>
     <a href="https://github.com/disinfeqt/rulebook">GitHub 上的源代码</a>
   </div>
 </footer>
 
+<script src="../site.js"></script>
 </body>
 </html>

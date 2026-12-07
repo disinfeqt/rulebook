@@ -104,7 +104,18 @@ Signed and notarized by Apple, for Apple silicon and Intel Macs."
 
 # Copies of the app learn about the release from the feed, once the website has deployed this commit.
 cp "$OUT/appcast.xml" docs/appcast.xml
-git add docs/appcast.xml
-git commit -q -m "Offer $VERSION to copies of the app" -- docs/appcast.xml
+# The website's download buttons name the version they get. A page with work of yours not yet committed keeps
+# its number, so this commit takes nothing else from it.
+PAGES=()
+for page in docs/index.html docs/zh/index.html; do
+  if git diff --quiet HEAD -- "$page"; then
+    sed -i '' -E "s|(<span class=\"version\">)[^<]*(</span>)|\1$VERSION\2|" "$page"
+    PAGES+=("$page")
+  else
+    echo "$page has changes not committed, so its version number stays as it was." >&2
+  fi
+done
+git add docs/appcast.xml ${PAGES[@]+"${PAGES[@]}"}
+git commit -q -m "Offer $VERSION to copies of the app" -- docs/appcast.xml ${PAGES[@]+"${PAGES[@]}"}
 git push -q
 echo "Update feed → https://rulebook.duxi.ao/appcast.xml"

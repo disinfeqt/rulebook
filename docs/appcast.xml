@@ -3,13 +3,13 @@
   <channel>
     <title>Rulebook</title>
     <item>
-      <title>0.2.8</title>
-      <pubDate>Mon, 07 Dec 2026 03:54:59 +0000</pubDate>
-      <sparkle:version>17</sparkle:version>
-      <sparkle:shortVersionString>0.2.8</sparkle:shortVersionString>
+      <title>0.2.9</title>
+      <pubDate>Mon, 07 Dec 2026 03:57:26 +0000</pubDate>
+      <sparkle:version>18</sparkle:version>
+      <sparkle:shortVersionString>0.2.9</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<p>New Git tab beside Rules and Skills. It lists the projects whose agent files changed (CLAUDE.md, AGENTS.md, skills), shows each file&#x27;s diff, and commits and pushes them in one click, per project or all at once. Only those files go into the commit; anything else you&#x27;re working on stays as it is.</p>]]></description>
-      <enclosure url="https://github.com/disinfeqt/rulebook/releases/download/v0.2.8/Rulebook.zip" length="4278708" type="application/octet-stream" sparkle:edSignature="fzXvnpsfmzyKlZcvQkaDErypAFA/24I+ckK3r16Thes60I07/oL5bIKd6AFVOWxHtcHLhIk2ohE4vNlNPvufAw=="/>
+      <description><![CDATA[<p>Audit has an arrow beside it now, to audit with another template on the fly. A click on Audit runs the template chosen last.</p>]]></description>
+      <enclosure url="https://github.com/disinfeqt/rulebook/releases/download/v0.2.9/Rulebook.zip" length="4286186" type="application/octet-stream" sparkle:edSignature="bm9U6uFbYrC94WL324jKK2UQ5B6tJb4G12wbRWBIaf/g6us41QhJwkxckPAJiANjRMiOlRbvfEmH4PAvPjM1Cg=="/>
     </item>
   </channel>
 </rss>

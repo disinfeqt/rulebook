@@ -199,11 +199,20 @@ enum AgentService {
         engine == .claude ? claudeModels(cli: cli) : codexModels(cli: cli)
     }
 
+    /// The model named in someone's own Claude Code settings, if any. `--restricted` ignores those settings, but
+    /// a file is best audited by the model that reads it, and Prompt Audit judges it for the model it runs on.
+    static func claudeSettingsModel(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> String? {
+        guard let data = try? Data(contentsOf: home.appendingPathComponent(".claude/settings.json")),
+              let settings = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let model = (settings["model"] as? String)?.trimmingCharacters(in: .whitespaces) else { return nil }
+        return model.isEmpty ? nil : model
+    }
+
     /// Claude Code's `/model` answers without calling a model: the model a run gets, and the aliases it takes.
     /// It runs with the audits' flags, so the default it names is the one audits get. Each alias is asked
     /// about once more, for the model it stands for.
     private static func claudeModels(cli: URL) -> ModelCatalog? {
-        guard let current = claudeModel(cli: cli, alias: nil) else { return nil }
+        guard let current = claudeModel(cli: cli, alias: claudeSettingsModel()) else { return nil }
         // "Available: sonnet, opus, haiku, fable, best, sonnet[1m], opusplan, default, or a full model ID."
         // The plain family names, without the variants of one.
         let listed = current.text.firstMatch(of: /Available: ([^\n]*)/).map { String($0.1) } ?? ""
@@ -418,7 +427,7 @@ enum AgentService {
                         "--tools", (["Read", "Glob", "Grep"] + (allowSkills ? ["Skill"] : [])).joined(separator: ","),
                         "--disallowedTools", "Edit,Write,NotebookEdit,Bash",
                         "--no-session-persistence", "--max-turns", "40"]
-            if !model.isEmpty { args += ["--model", model] }
+            if let model = model.isEmpty ? claudeSettingsModel() : model { args += ["--model", model] }
             if let appendSystemPrompt { args += ["--append-system-prompt", appendSystemPrompt] }
             var final: [String: Any]?
             var said = ""        // an error an event carried, in the agent's words
@@ -637,6 +646,8 @@ enum AgentService {
         - Facts the repository contradicts, such as versions, names and locations.
         - Rules that contradict each other, or that contradict other instruction files in the repository (AGENTS.md, CLAUDE.md, and the ones in subfolders).
         - Rules too vague to act on, and content that repeats what another loaded file already says.
+        - Rules that ask for approval before a whole category of work, such as "ask before any change that affects others". Agents apply them as written and stop on routine, reversible steps. Propose naming the actions that need asking: the destructive, irreversible, outward-facing or shared ones. Leave a rule that already names its action as it is.
+        - Writing-style rules with no scope, which reach replies, docs and product text alike. Propose removing one that gives up grammar for brevity, such as "drop articles": current models follow it literally and become hard to read. Keep one that exists for a reader's own needs, such as dyslexia or a second language, in the author's words, and propose limiting it to replies to that person.
 
         Report only what you verified. A short file that is accurate needs no findings.
         """
@@ -652,7 +663,7 @@ enum AgentService {
         Read the file, then the code, configuration and CI it describes. Sort each instruction and claim in it into one of these:
         1. It restates what the code, types, file layout or configuration already make plain to an agent that reads them. Check that the code really says it, then propose deleting the line. Severity medium.
         2. A check could enforce it: a linter rule, a compiler or type check, a typed API, a test, a formatter or a CI step. If a check in this repository already enforces it, name that check and propose deleting the line. If none does, name the check to add (the tool, the rule, and where it goes) and keep the line until that check exists. Naming the check is the change you propose. Severity medium.
-        3. It's a judgment call no check can catch. Keep it, and report it only if it can be said in fewer words, with the shorter wording in revised. Severity low.
+        3. It's a judgment call no check can catch. Keep it, and report it only if it can be said in fewer words, with the shorter wording in revised. Severity low. The exception is a rule that gives up grammar for brevity, such as "drop articles": current models follow it literally and become hard to read, so propose deleting it instead of shortening it.
 
         Report anything the code contradicts as high, since an agent that follows it does the wrong thing.
 

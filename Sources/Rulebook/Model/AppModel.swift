@@ -222,7 +222,8 @@ final class AppModel {
         set { engineChoice = newValue }
     }
 
-    /// The model runs ask for. Without one chosen, Claude Code is left to its default, which Settings names.
+    /// The model runs ask for. Without one chosen, Claude Code runs get the model in its own settings, or else
+    /// its default. Settings names which.
     /// Codex can't say which model it would pick, so it's given the one Settings names.
     var agentModel: String {
         let chosen = (models[engine] ?? "").trimmingCharacters(in: .whitespaces)

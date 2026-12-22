@@ -3,13 +3,13 @@
   <channel>
     <title>Rulebook</title>
     <item>
-      <title>0.2.9</title>
-      <pubDate>Mon, 07 Dec 2026 03:57:26 +0000</pubDate>
-      <sparkle:version>18</sparkle:version>
-      <sparkle:shortVersionString>0.2.9</sparkle:shortVersionString>
+      <title>0.2.10</title>
+      <pubDate>Tue, 22 Dec 2026 05:48:35 +0000</pubDate>
+      <sparkle:version>19</sparkle:version>
+      <sparkle:shortVersionString>0.2.10</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<p>Audit has an arrow beside it now, to audit with another template on the fly. A click on Audit runs the template chosen last.</p>]]></description>
-      <enclosure url="https://github.com/disinfeqt/rulebook/releases/download/v0.2.9/Rulebook.zip" length="4286186" type="application/octet-stream" sparkle:edSignature="bm9U6uFbYrC94WL324jKK2UQ5B6tJb4G12wbRWBIaf/g6us41QhJwkxckPAJiANjRMiOlRbvfEmH4PAvPjM1Cg=="/>
+      <description><![CDATA[<p>With no model picked in Settings, audits and merges in Claude Code now use the model from your own Claude Code settings, so a file is checked by the model that reads it. If that&#x27;s a model that costs more, pick another under Model in Settings.</p><p>The Code over Prose and Codex audits are updated for the newest models. Both now suggest removing rules that trade grammar for brevity, which Opus 5.6 follows so literally that its replies get hard to read.</p>]]></description>
+      <enclosure url="https://github.com/disinfeqt/rulebook/releases/download/v0.2.10/Rulebook.zip" length="4294829" type="application/octet-stream" sparkle:edSignature="Q1hU7GDy0wJ3tqUuH4fu/ciCK5fmLFRwYpm6V/6mD9cej0MVVA7+sOyId/FaB4l8S4OL/4wZh6u4DG9GMDW8AQ=="/>
     </item>
   </channel>
 </rss>
